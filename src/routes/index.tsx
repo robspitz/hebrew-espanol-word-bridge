@@ -22,7 +22,7 @@ export const Route = createFileRoute("/")({
 function Home() {
   const s = useStore();
   const now = Date.now();
-  const due = Object.entries(s.cards).filter(([id, c]) => c.due <= now && (s.settings.swearing || !ADULT_IDS.has(id.split(":")[0]))).length;
+  const due = Object.entries(s.cards).filter(([id, c]) => c.due <= now && (s.settings.swearing || !ADULT_IDS.has(id.split(":")[0] ?? ""))).length;
   const learned = Object.keys(s.cards).length;
   const lessons = LESSONS.filter((l) => !l.adult || s.settings.swearing);
 
@@ -45,7 +45,7 @@ function Home() {
       <ol className="mt-4 space-y-3">
         {lessons.map((l, i) => {
           const done = s.completed.includes(l.id);
-          const unlocked = i === 0 || s.completed.includes(lessons[i - 1].id) || done;
+          const unlocked = i === 0 || s.completed.includes(lessons[i - 1]!.id) || done;
           const inner = (
             <div className={cn("flex items-center gap-4 rounded-2xl border-2 bg-card p-4 transition", unlocked ? "border-border hover:border-primary hover:shadow-card" : "border-border opacity-50")}>
               <div className={cn("flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl font-hebrew text-2xl", done ? "bg-success text-primary-foreground" : "bg-secondary text-secondary-foreground")}>

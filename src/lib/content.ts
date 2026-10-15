@@ -111,7 +111,7 @@ export const LESSONS: Lesson[] = [
 ];
 
 export const ALL_ITEMS: Item[] = LESSONS.flatMap((l) => l.items);
-export const ITEM_BY_ID = Object.fromEntries(ALL_ITEMS.map((i) => [i.id, i]));
+export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(ALL_ITEMS.map((i) => [i.id, i]));
 export const ADULT_IDS = new Set(LESSONS.filter((l) => l.adult).flatMap((l) => l.items.map((i) => i.id)));
 
 export const stripNiqqud = (s: string) => s.replace(/[\u0591-\u05BD\u05BF-\u05C7]/g, "");

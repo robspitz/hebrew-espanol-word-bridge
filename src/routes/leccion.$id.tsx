@@ -67,7 +67,7 @@ function LessonPage() {
   const results = useRef<Record<string, Grade>>({});
   const [done, setDone] = useState(false);
   const steps = [...base, ...extra];
-  const step = steps[idx];
+  const step = steps[idx]!;
 
   const answer = (ok: boolean) => {
     const key = cardId(step.item.id, dirOf(step) as "he-es" | "es-he");

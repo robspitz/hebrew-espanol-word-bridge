@@ -31,23 +31,24 @@ function Review() {
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
 
-  const visible = Object.entries(s.cards).filter(([id]) => s.settings.swearing || !ADULT_IDS.has(id.split(":")[0]));
+  const visible = Object.entries(s.cards).filter(([id]) => s.settings.swearing || !ADULT_IDS.has(id.split(":")[0] ?? ""));
   const now = Date.now();
   const due = visible.filter(([, c]) => c.due <= now).sort((a, b) => a[1].due - b[1].due);
 
   const start = (mode: "flash" | "quiz", extra = false) => {
     const src = extra ? shuffle(visible).slice(0, 15) : due.slice(0, 25);
-    setQueue(src.map(([id]) => {
+    setQueue(src.flatMap(([id]): Q[] => {
       const [itemId, dir] = id.split(":") as [string, Dir];
       const item = ITEM_BY_ID[itemId];
+      if (!item) return [];
       const m = mode === "flash" ? "flash" : dir === "he-es" && item.kind !== "letra" && Math.random() < 0.5 ? "type" : "mc";
-      return { id, item, dir, mode: m, opts: options(item, ALL_ITEMS) };
-    }).filter((q) => q.item));
+      return [{ id, item, dir, mode: m, opts: options(item, ALL_ITEMS) }];
+    }));
     setIdx(0); setFlipped(false);
   };
 
   const advance = () => { setFlipped(false); setIdx((i) => i + 1); };
-  const grade = (g: Grade) => { actions.grade(queue![idx].id, g); advance(); };
+  const grade = (g: Grade) => { actions.grade(queue![idx]!.id, g); advance(); };
 
   if (!queue) {
     return (
