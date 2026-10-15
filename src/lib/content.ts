@@ -1,5 +1,5 @@
 export type Kind = "letra" | "palabra" | "frase" | "oración";
-export type Item = { id: string; he: string; tr: string; es: string; kind: Kind; say?: string };
+export type Item = { id: string; he: string; tr: string; es: string; kind: Kind; say?: string | undefined };
 export type Lesson = { id: string; title: string; emoji: string; intro: string; items: Item[]; adult?: boolean };
 
 const L = (p: string, rows: [string, string, string, string?][]): Item[] =>

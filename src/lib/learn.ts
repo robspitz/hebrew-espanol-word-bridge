@@ -26,7 +26,7 @@ export function shuffle<T>(arr: T[], r: () => number = Math.random): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(r() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+    [a[i], a[j]] = [a[j]!, a[i]!];
   }
   return a;
 }
@@ -43,16 +43,16 @@ const normKeepAccents = (s: string) =>
   s.toLowerCase().replace(/\([^)]*\)/g, "").replace(/[¿?¡!.,;:«»"]/g, "").replace(/\s+/g, " ").trim();
 
 function lev(a: string, b: string) {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0]![j] = j;
   for (let i = 1; i <= a.length; i++)
     for (let j = 1; j <= b.length; j++)
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return d[a.length][b.length];
+      d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length]![b.length]!;
 }
 
 /** Checks a typed Spanish answer. Returns ok + a Spanish-spelling tip when accents or a letter were off. */
-export function checkSpanish(input: string, expected: string): { ok: boolean; tip?: string } {
+export function checkSpanish(input: string, expected: string): { ok: boolean; tip?: string | undefined } {
   const alts = expected.split("/").map((s) => s.trim()).flatMap((s) => [s, s.replace(/^(un|una|el|la) /, "")]);
   const n = norm(input);
   for (const alt of alts) {

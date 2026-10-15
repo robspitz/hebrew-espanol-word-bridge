@@ -5,7 +5,7 @@ import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { He, SpeakButton } from "./ui-bits";
 
-export type Feedback = { ok: boolean; tip?: string } | null;
+export type Feedback = { ok: boolean; tip?: string | undefined } | null;
 
 export function FeedbackBar({ fb, item, onNext }: { fb: Feedback; item: Item; onNext: () => void }) {
   if (!fb) return null;
@@ -120,7 +120,7 @@ export function Tiles({ item, tiles, onAnswer, onNext }: { item: Item; tiles: st
       <div dir="rtl" className="mt-8 flex min-h-16 flex-wrap gap-2 rounded-2xl border-2 border-dashed border-border p-3">
         {chosen.map((i) => (
           <button key={i} disabled={!!fb} onClick={() => setChosen(chosen.filter((c) => c !== i))} className="rounded-xl bg-primary px-3 py-2 text-primary-foreground">
-            <He text={tiles[i]} className="text-xl" />
+            <He text={tiles[i] ?? ""} className="text-xl" />
           </button>
         ))}
       </div>

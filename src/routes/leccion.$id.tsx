@@ -25,7 +25,7 @@ export const Route = createFileRoute("/leccion/$id")({
     ],
   }),
   component: LessonPage,
-  errorComponent: ({ error }) => <Shell><p role="alert">{error.message}</p></Shell>,
+  errorComponent: ({ error }) => <Shell><p role="alert">{error instanceof Error ? error.message : String(error)}</p></Shell>,
   notFoundComponent: () => <Shell><p>Esta lección no existe. <Link to="/" className="text-primary underline">Volver</Link></p></Shell>,
 });
 
@@ -70,6 +70,7 @@ function LessonPage() {
   const step = steps[idx]!;
 
   const answer = (ok: boolean) => {
+    if (step.t === "intro" || step.t === "learn") return;
     const key = cardId(step.item.id, dirOf(step) as "he-es" | "es-he");
     if (!(key in results.current)) results.current[key] = ok ? 2 : 0;
     if (ok) setCorrect((c) => c + 1);
