@@ -47,7 +47,6 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Rubik", system-ui, sans-serif;
   --font-hebrew: "Frank Ruhl Libre", "Rubik", serif;
-  --shadow-card: var(--shadow-card);
   --background-image-hero: var(--gradient-hero);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -155,4 +154,8 @@
 
 @utility bg-hero {
   background-image: var(--gradient-hero);
+}
+
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
 }
