@@ -80,7 +80,7 @@ function Review() {
     );
   }
 
-  const q = queue[idx];
+  const q = queue[idx]!;
   return (
     <Shell>
       <div className="mb-8 flex items-center gap-3">
