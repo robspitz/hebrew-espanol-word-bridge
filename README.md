@@ -1,30 +1,54 @@
 # Hebrew Espanol Word Bridge
 
-I’m hoping to create my own website I can use that’ll help people learn Hebrew from Spanish.
+Learn Hebrew through Spanish, so neither language rusts.
 
-I want something really user friendly that’ll actually help me learn Hebrew, and I don’t want to lose any Spanish knowledge. Combine lessons, flashcards and quizzes. Keep Spanish as the language of every explanation, and have each lesson include translation tasks in both directions so my Spanish gets practice too. Use spaced review so older words keep coming back at intervals.
+**Live demo:** https://hebrew-espanol-word-bridge.lovable.app
 
-It’s just for me, but I still want the mechanism to be top notch. Start from zero, with a path that begins with the alphabet. Track every word in both directions, with right-to-left layout, an option to show or hide vowel marks, and audio for pronunciation.
+I live in Spain and I want to keep both languages alive. Most Hebrew courses teach you through English, which does nothing for my Spanish. This one flips it - every explanation is in Spanish, and every lesson makes you translate in both directions, so your Spanish gets a workout at the same time as your Hebrew.
 
-Yeah could we also maybe include phrases and maybe even sentences too, maybe even option to include swearing - I want it to be fun and interactive so that I’ll actually use it and actually learn it
+It starts from zero, with the alphabet, and builds up to words, phrases and full sentences.
 
-This project was built with [Lovable](https://lovable.dev).
+## What it does
 
-## Build with Lovable
+- **Lessons from the alphabet** - a path that starts with the alefbet and works up through vocabulary, phrases and sentences, all explained in Spanish.
+- **Flashcards and quizzes** - learn cards, multiple choice, word tiles and type-the-translation exercises.
+- **Translation both ways** - every item is tracked Hebrew to Spanish and Spanish to Hebrew as separate cards, so you practise producing both languages, not just recognising them.
+- **Spaced repetition** - an SM-2 style scheduler in `src/lib/srs.ts` brings words back just before you would forget them, with grades from "otra vez" to "fácil".
+- **Vowel marks you can hide** - toggle niqqud on while you are learning to read, then switch it off to read Hebrew the way it is actually written. Transliteration can be toggled too.
+- **Right-to-left done properly** - Hebrew renders RTL where it should, mixed in with left-to-right Spanish.
+- **Audio pronunciation** - tap to hear a word spoken using the browser's speech synthesis with a Hebrew voice.
+- **Progress that sticks around** - completed lessons, review cards, XP and streak are saved in `localStorage`, so there is no account and nothing to sign up for.
+- **Tests** - Vitest suites cover the spaced repetition scheduler, the exercise logic and app routing.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/d764f6f4-16cb-438f-9362-79cc9bec0b69).
+## Stack
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- TypeScript and React
+- TanStack Start and TanStack Router
+- Tailwind CSS
+- Vite and Vitest
+- Built with [Lovable](https://lovable.dev)
 
-## Development
+## Run it locally
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Node.js and npm.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
+git clone https://github.com/robspitz/hebrew-espanol-word-bridge.git
+cd hebrew-espanol-word-bridge
 npm i
 npm run dev
 ```
+
+Other scripts from `package.json`:
+
+```sh
+npm run build     # production build
+npm run preview   # preview the production build
+npm test          # run the Vitest suite once
+npm run lint      # ESLint
+npm run format    # Prettier
+```
+
+## A note on syncing
+
+This repo syncs two-way with Lovable. Changes made in the Lovable editor are committed here, and pushes to `main` on GitHub sync back into Lovable.
