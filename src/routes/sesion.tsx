@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { MultipleChoice, Shadow } from "@/components/exercises";
-import { ProgressBar, Shell } from "@/components/ui-bits";
+import { En, ProgressBar, Shell, T } from "@/components/ui-bits";
 import { LESSONS } from "@/lib/content";
 import { buildSession, type SessionStep } from "@/lib/session";
 import { actions, getState, useStore } from "@/lib/store";
@@ -31,16 +31,16 @@ function Session() {
     setSteps(buildSession(st.cards, st.shadow, Date.now(), st.settings.swearing));
   }, []);
 
-  if (steps === undefined) return <Shell><p className="text-center text-muted-foreground">Preparando tu sesión…</p></Shell>;
+  if (steps === undefined) return <Shell><p className="text-center text-muted-foreground"><T es="Preparando tu sesión…" /></p></Shell>;
 
   if (steps === null) {
     return (
       <Shell>
         <div className="text-center">
-          <h1 className="font-display text-3xl text-foreground">Sesión de 2 minutos</h1>
-          <p className="mt-3 text-muted-foreground">Todavía no tienes tarjetas que repasar. Completa tu primera lección y vuelve: aquí te esperarán un repaso rápido, una frase para decir en voz alta y una lectura.</p>
-          <Link to="/leccion/$id" params={{ id: LESSONS[0]!.id }} className="mt-8 block rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground">Empieza la lección 1</Link>
-          <Link to="/" className="mt-3 inline-flex min-h-11 items-center text-muted-foreground underline">Volver al camino</Link>
+          <h1 className="font-display text-3xl text-foreground"><T es="Sesión de 2 minutos" /></h1>
+          <p className="mt-3 text-muted-foreground"><T es="Todavía no tienes tarjetas que repasar. Completa tu primera lección y vuelve: aquí te esperarán un repaso rápido, una frase para decir en voz alta y una lectura." /></p>
+          <Link to="/leccion/$id" params={{ id: LESSONS[0]!.id }} className="mt-8 block rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground"><T es="Empieza la lección 1" inherit /></Link>
+          <Link to="/" className="mt-3 inline-flex min-h-11 flex-col items-center justify-center text-muted-foreground underline"><T es="Volver al camino" /></Link>
         </div>
       </Shell>
     );
@@ -58,9 +58,9 @@ function Session() {
       <Shell>
         <div className="text-center">
           <p className="text-6xl">🔥</p>
-          <h1 className="mt-4 font-display text-3xl text-foreground">¡Hecho! Racha protegida</h1>
-          <p className="mt-2 text-muted-foreground">{s.streak.count} {s.streak.count === 1 ? "día seguido" : "días seguidos"}. Dos minutos hoy valen más que una hora el domingo.</p>
-          <Link to="/" className="mt-8 block rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground">Volver al camino</Link>
+          <h1 className="mt-4 font-display text-3xl text-foreground"><T es="¡Hecho! Racha protegida" /></h1>
+          <p className="mt-2 text-muted-foreground">{s.streak.count} {s.streak.count === 1 ? "día seguido" : "días seguidos"}. Dos minutos hoy valen más que una hora el domingo.<En text={`${s.streak.count} ${s.streak.count === 1 ? "day" : "days"} in a row. Two minutes today are worth more than an hour on Sunday.`} /></p>
+          <Link to="/" className="mt-8 block rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground"><T es="Volver al camino" inherit /></Link>
         </div>
       </Shell>
     );

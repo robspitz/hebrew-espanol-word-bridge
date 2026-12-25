@@ -2,7 +2,8 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { BridgeCard, FadeCard, LearnCard, MultipleChoice, Shadow, Tiles, TypeSpanish } from "@/components/exercises";
-import { ProgressBar, Shell } from "@/components/ui-bits";
+import { En, ProgressBar, Shell, T } from "@/components/ui-bits";
+import { en } from "@/lib/english";
 import { LESSONS, type Lesson } from "@/lib/content";
 import { buildSteps, type Step } from "@/lib/lesson-steps";
 import { accessTo, pathFor } from "@/lib/path";
@@ -42,16 +43,16 @@ function LessonPage() {
   useEffect(() => setReady(true), []);
   const access = accessTo(lesson.id, s.completed, s.settings.swearing);
 
-  if (!ready) return <Shell><p className="text-center text-muted-foreground">Preparando la lección…</p></Shell>;
+  if (!ready) return <Shell><p className="text-center text-muted-foreground"><T es="Preparando la lección…" /></p></Shell>;
   if (access.state === "hidden") {
     return (
       <Shell>
         <div className="text-center">
           <p className="text-6xl">🌶️</p>
-          <h1 className="mt-4 font-display text-3xl text-foreground">{lesson.title}</h1>
-          <p className="mt-3 text-muted-foreground">Esta lección está detrás del interruptor 🌶️ Palabrotas. Actívalo y se abre al momento.</p>
-          <button type="button" onClick={() => actions.setSetting("swearing", true)} className="mt-8 w-full rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground">Activar 🌶️ Palabrotas y abrir la lección</button>
-          <Link to="/" className="mt-3 inline-flex min-h-11 items-center text-muted-foreground underline">Volver al camino</Link>
+          <h1 className="mt-4 font-display text-3xl text-foreground">{lesson.title}<En es={lesson.title} className="mt-1 text-base" /></h1>
+          <p className="mt-3 text-muted-foreground"><T es="Esta lección está detrás del interruptor 🌶️ Palabrotas. Actívalo y se abre al momento." /></p>
+          <button type="button" onClick={() => actions.setSetting("swearing", true)} className="mt-8 w-full rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground"><T es="Activar 🌶️ Palabrotas y abrir la lección" inherit /></button>
+          <Link to="/" className="mt-3 inline-flex min-h-11 flex-col items-center justify-center text-muted-foreground underline"><T es="Volver al camino" /></Link>
         </div>
       </Shell>
     );
@@ -61,10 +62,10 @@ function LessonPage() {
       <Shell>
         <div className="text-center">
           <p className="text-6xl">🔒</p>
-          <h1 className="mt-4 font-display text-3xl text-foreground">{lesson.title}</h1>
-          <p className="mt-3 text-muted-foreground">Esta lección se abre cuando termines «{access.after.title}».</p>
-          <Link to="/leccion/$id" params={{ id: access.after.id }} className="mt-8 block rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground">Ir a «{access.after.title}»</Link>
-          <Link to="/" className="mt-3 inline-flex min-h-11 items-center text-muted-foreground underline">Volver al camino</Link>
+          <h1 className="mt-4 font-display text-3xl text-foreground">{lesson.title}<En es={lesson.title} className="mt-1 text-base" /></h1>
+          <p className="mt-3 text-muted-foreground">Esta lección se abre cuando termines «{access.after.title}».<En text={`This lesson opens once you finish “${en(access.after.title) ?? access.after.title}”.`} /></p>
+          <Link to="/leccion/$id" params={{ id: access.after.id }} className="mt-8 block rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground">Ir a «{access.after.title}»<En inherit text={`Go to “${en(access.after.title) ?? access.after.title}”`} /></Link>
+          <Link to="/" className="mt-3 inline-flex min-h-11 flex-col items-center justify-center text-muted-foreground underline"><T es="Volver al camino" /></Link>
         </div>
       </Shell>
     );
@@ -110,13 +111,13 @@ function LessonRun({ lesson }: { lesson: Lesson }) {
       <Shell>
         <div className="text-center">
           <p className="text-6xl">🎉</p>
-          <h1 className="mt-4 font-display text-3xl text-foreground">¡Lección completada!</h1>
-          <p className="mt-2 text-muted-foreground">+{correct * 10} puntos · {mistakes ? `${mistakes} tarjetas volverán pronto para repasar` : "¡sin errores!"}</p>
-          <p className="mt-1 text-sm text-muted-foreground">Las tarjetas volverán a aparecer en tu repaso a intervalos crecientes.</p>
+          <h1 className="mt-4 font-display text-3xl text-foreground"><T es="¡Lección completada!" /></h1>
+          <p className="mt-2 text-muted-foreground">+{correct * 10} puntos · {mistakes ? `${mistakes} tarjetas volverán pronto para repasar` : "¡sin errores!"}<En text={`+${correct * 10} points · ${mistakes ? `${mistakes} cards will come back soon for review` : "no mistakes!"}`} /></p>
+          <p className="mt-1 text-sm text-muted-foreground"><T es="Las tarjetas volverán a aparecer en tu repaso a intervalos crecientes." /></p>
           <div className="mt-8 flex flex-col gap-3">
-            {nextLesson && <Link to="/leccion/$id" params={{ id: nextLesson.id }} reloadDocument className="rounded-xl bg-primary py-3 font-semibold text-primary-foreground">Siguiente: {nextLesson.title}</Link>}
-            <button onClick={() => { setAttempt(attempt + 1); setExtra([]); setIdx(0); setCorrect(0); results.current = {}; setDone(false); }} className="rounded-xl border-2 border-border py-3 font-semibold text-foreground">Repetir lección</button>
-            <Link to="/" className="py-2 text-muted-foreground underline">Volver al camino</Link>
+            {nextLesson && <Link to="/leccion/$id" params={{ id: nextLesson.id }} reloadDocument className="rounded-xl bg-primary py-3 font-semibold text-primary-foreground">Siguiente: {nextLesson.title}<En inherit text={`Next: ${en(nextLesson.title) ?? nextLesson.title}`} /></Link>}
+            <button onClick={() => { setAttempt(attempt + 1); setExtra([]); setIdx(0); setCorrect(0); results.current = {}; setDone(false); }} className="rounded-xl border-2 border-border py-3 font-semibold text-foreground"><T es="Repetir lección" /></button>
+            <Link to="/" className="py-2 text-muted-foreground underline"><T es="Volver al camino" /></Link>
           </div>
         </div>
       </Shell>
@@ -133,9 +134,9 @@ function LessonRun({ lesson }: { lesson: Lesson }) {
         {step.t === "intro" && (
           <div className="text-center">
             <p className="font-hebrew text-6xl text-primary">{lesson.emoji}</p>
-            <h1 className="mt-4 font-display text-3xl text-foreground">{lesson.title}</h1>
-            <p className="mx-auto mt-4 max-w-lg rounded-2xl bg-card p-5 text-left leading-relaxed text-foreground shadow-card">{lesson.intro}</p>
-            <button autoFocus onClick={next} className="mt-8 w-full rounded-xl bg-primary py-3 font-semibold text-primary-foreground">¡Empezar!</button>
+            <h1 className="mt-4 font-display text-3xl text-foreground">{lesson.title}<En es={lesson.title} className="mt-1 text-base" /></h1>
+            <p className="mx-auto mt-4 max-w-lg rounded-2xl bg-card p-5 text-left leading-relaxed text-foreground shadow-card">{lesson.intro}<En es={lesson.intro} className="mt-2 text-sm" /></p>
+            <button autoFocus onClick={next} className="mt-8 w-full rounded-xl bg-primary py-3 font-semibold text-primary-foreground"><T es="¡Empezar!" inherit /></button>
           </div>
         )}
         {step.t === "bridge" && <BridgeCard note={step.note} onNext={next} />}

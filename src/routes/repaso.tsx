@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { MultipleChoice, TypeSpanish } from "@/components/exercises";
-import { He, ProgressBar, Shell, SpeakButton } from "@/components/ui-bits";
+import { En, He, ProgressBar, Shell, SpeakButton, T } from "@/components/ui-bits";
 import { ADULT_IDS, ITEM_BY_ID, type Item } from "@/lib/content";
 import { taughtItems } from "@/lib/session";
 import { options, shuffle } from "@/lib/learn";
@@ -60,9 +60,10 @@ function Review() {
   if (!queue) {
     return (
       <Shell>
-        <h1 className="font-display text-3xl text-foreground">Repaso</h1>
+        <h1 className="font-display text-3xl text-foreground"><T es="Repaso" /></h1>
         <p className="mt-2 text-muted-foreground">
           {due.length ? `Tienes ${due.length} tarjetas pendientes. Cada palabra se repasa en los dos sentidos: hebreo → español y español → hebreo.` : visible.length ? "¡Estás al día! Puedes practicar tarjetas al azar sin afectar mucho tu calendario." : "Aún no tienes tarjetas. Completa tu primera lección."}
+          <En text={due.length ? `You have ${due.length} cards due. Each word is reviewed both ways: Hebrew → Spanish and Spanish → Hebrew.` : visible.length ? "You are up to date! You can practice random cards without changing your schedule much." : "You have no cards yet. Complete your first lesson."} />
         </p>
         {visible.length > 0 && (
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -70,7 +71,7 @@ function Review() {
             <ModeCard title="🎯 Quiz" desc="Opción múltiple y traducción escrita al español." onClick={() => start("quiz", !due.length)} />
           </div>
         )}
-        <Link to="/" className="mt-8 inline-block text-muted-foreground underline">Volver al camino</Link>
+        <Link to="/" className="mt-8 inline-block text-muted-foreground underline"><T es="Volver al camino" /></Link>
       </Shell>
     );
   }
@@ -80,9 +81,9 @@ function Review() {
       <Shell>
         <div className="text-center">
           <p className="text-6xl">🧠</p>
-          <h1 className="mt-4 font-display text-3xl text-foreground">¡Repaso terminado!</h1>
-          <p className="mt-2 text-muted-foreground">{queue.length} tarjetas repasadas. Volverán cuando estés a punto de olvidarlas.</p>
-          <Link to="/" className="mt-8 block rounded-xl bg-primary py-3 font-semibold text-primary-foreground">Volver al camino</Link>
+          <h1 className="mt-4 font-display text-3xl text-foreground"><T es="¡Repaso terminado!" /></h1>
+          <p className="mt-2 text-muted-foreground">{queue.length} tarjetas repasadas. Volverán cuando estés a punto de olvidarlas.<En text={`${queue.length} cards reviewed. They will come back just before you forget them.`} /></p>
+          <Link to="/" className="mt-8 block rounded-xl bg-primary py-3 font-semibold text-primary-foreground"><T es="Volver al camino" inherit /></Link>
         </div>
       </Shell>
     );
@@ -105,20 +106,20 @@ function Review() {
               onClick={() => { setFlipped(true); if (q.dir === "es-he") speak(q.item.say ?? q.item.he, false); }}
               className="flex min-h-72 w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-border bg-card p-8 shadow-card"
             >
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{q.dir === "he-es" ? "Hebreo → Español" : "Español → Hebreo"}</p>
-              {q.dir === "he-es" ? <He text={q.item.he} className="text-6xl text-foreground" /> : <p className="font-display text-3xl text-foreground">{q.item.es}</p>}
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"><T es={q.dir === "he-es" ? "Hebreo → Español" : "Español → Hebreo"} /></p>
+              {q.dir === "he-es" ? <He text={q.item.he} className="text-6xl text-foreground" /> : <p className="font-display text-3xl text-foreground">{q.item.es}<En es={q.item.es} className="mt-1 text-base" /></p>}
               {flipped ? (
                 <div className="mt-4 border-t border-border pt-4">
-                  {q.dir === "he-es" ? <p className="font-display text-2xl text-primary">{q.item.es}</p> : <He text={q.item.he} className="text-5xl text-primary" />}
+                  {q.dir === "he-es" ? <p className="font-display text-2xl text-primary">{q.item.es}<En es={q.item.es} className="mt-1 text-base" /></p> : <He text={q.item.he} className="text-5xl text-primary" />}
                   <p className="mt-1 italic text-muted-foreground">{q.item.tr}</p>
                 </div>
-              ) : <p className="mt-4 text-sm text-muted-foreground">Toca para ver la respuesta</p>}
+              ) : <p className="mt-4 text-sm text-muted-foreground"><T es="Toca para ver la respuesta" /></p>}
             </button>
             <div className="mt-4 flex justify-center"><SpeakButton text={q.item.say ?? q.item.he} /></div>
             {flipped && (
               <div className="mt-6 grid grid-cols-4 gap-2">
                 {([[0, "Otra vez", "bg-destructive text-destructive-foreground"], [1, "Difícil", "bg-secondary text-secondary-foreground"], [2, "Bien", "bg-primary text-primary-foreground"], [3, "Fácil", "bg-success text-primary-foreground"]] as const).map(([g, label, cls]) => (
-                  <button key={g} onClick={() => grade(g)} className={cn("rounded-xl py-3 text-sm font-semibold", cls)}>{label}</button>
+                  <button key={g} onClick={() => grade(g)} className={cn("rounded-xl py-3 text-sm font-semibold", cls)}><T es={label} inherit /></button>
                 ))}
               </div>
             )}
@@ -132,8 +133,8 @@ function Review() {
 function ModeCard({ title, desc, onClick }: { title: string; desc: string; onClick: () => void }) {
   return (
     <button onClick={onClick} className="rounded-2xl border-2 border-border bg-card p-6 text-left transition hover:border-primary hover:shadow-card">
-      <p className="font-display text-xl text-foreground">{title}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
+      <p className="font-display text-xl text-foreground">{title}<En es={title} className="text-sm" /></p>
+      <p className="mt-1 text-sm text-muted-foreground"><T es={desc} /></p>
     </button>
   );
 }

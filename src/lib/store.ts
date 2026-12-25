@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { newCard, schedule, type Grade, type SrsCard } from "./srs";
 
 export type Dir = "he-es" | "es-he";
-export type Settings = { niqqud: boolean; translit: boolean; swearing: boolean; muted: boolean };
+export type Settings = { niqqud: boolean; translit: boolean; swearing: boolean; muted: boolean; /** English help beneath the Spanish. */ english: boolean };
 export type State = {
   completed: string[];
   cards: Record<string, SrsCard>;
@@ -14,7 +14,7 @@ export type State = {
 };
 
 const KEY = "ivrit-es-v1";
-const DEFAULT: State = { completed: [], cards: {}, settings: { niqqud: true, translit: true, swearing: false, muted: false }, xp: 0, streak: { count: 0, last: null }, shadow: {} };
+const DEFAULT: State = { completed: [], cards: {}, settings: { niqqud: true, translit: true, swearing: false, muted: false, english: false }, xp: 0, streak: { count: 0, last: null }, shadow: {} };
 
 let state: State = DEFAULT;
 let loaded = false;

@@ -6,7 +6,8 @@ import { highlightRoot, rootFor } from "@/lib/roots";
 import { autoSpeak, canRecord, judge, recognitionCtor, similarity, speak, type Rec, type Verdict } from "@/lib/speech";
 import { actions, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { BridgeArc, He, SpeakButton, TapHe } from "./ui-bits";
+import { en, enTip } from "@/lib/english";
+import { BridgeArc, En, He, SpeakButton, T, TapHe } from "./ui-bits";
 
 export type Feedback = { ok: boolean; tip?: string | undefined } | null;
 const said = (item: Item) => item.say ?? item.he;
@@ -17,15 +18,16 @@ export function FeedbackBar({ fb, item, onNext }: { fb: Feedback; item: Item; on
   return (
     <div role="status" className={cn("mt-6 rounded-2xl p-4", fb.ok ? "bg-success/15" : "bg-destructive/10")}>
       <p className={cn("font-display text-lg", fb.ok ? "text-success" : "text-destructive")}>
-        {fb.ok ? "¡Correcto!" : "Respuesta correcta:"}
+        <T es={fb.ok ? "¡Correcto!" : "Respuesta correcta:"} />
       </p>
       {!fb.ok && (
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-foreground">
-          <He text={item.he} className="text-xl" /> — {item.es} <SpeakButton text={said(item)} />
-        </p>
+        <div className="mt-1 text-foreground">
+          <p className="flex flex-wrap items-center gap-2"><He text={item.he} className="text-xl" /> — {item.es} <SpeakButton text={said(item)} /></p>
+          <En es={item.es} />
+        </div>
       )}
-      {fb.tip && <p className="mt-1 text-sm text-muted-foreground">{fb.tip}</p>}
-      <button autoFocus onClick={onNext} className={cn(primaryBtn, "mt-3")}>Continuar</button>
+      {fb.tip && <p className="mt-1 text-sm text-muted-foreground">{fb.tip}<En text={enTip(fb.tip)} /></p>}
+      <button autoFocus onClick={onNext} className={cn(primaryBtn, "mt-3")}><T es="Continuar" inherit /></button>
     </div>
   );
 }
@@ -35,7 +37,7 @@ function Prompt({ item, dir, reading, reveal }: { item: Item; dir: "he-es" | "es
   const [peek, setPeek] = useState(false);
   const text = said(item);
   useEffect(() => { if (dir === "he-es" && !reading) autoSpeak(text); }, [text, dir, reading]);
-  if (dir === "es-he") return <p className="text-center font-display text-3xl text-foreground">{item.es}</p>;
+  if (dir === "es-he") return <p className="text-center font-display text-3xl text-foreground">{item.es}<En es={item.es} className="mt-1 text-base" /></p>;
   const open = peek || !!reveal;
   return (
     <div className="flex flex-col items-center gap-2">
@@ -46,7 +48,7 @@ function Prompt({ item, dir, reading, reveal }: { item: Item; dir: "he-es" | "es
       {settings.translit && item.kind !== "letra" && (!reading || open) && <p className="text-sm italic text-muted-foreground">{item.tr}</p>}
       {reading && !open && (
         <button type="button" onClick={() => setPeek(true)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-muted-foreground">
-          <Eye className="h-4 w-4" /> Ver vocales
+          <Eye className="h-4 w-4" /> <span><T es="Ver vocales" /></span>
         </button>
       )}
     </div>
@@ -59,7 +61,7 @@ export function RootChip({ item }: { item: Item }) {
   return (
     <div className="w-full rounded-2xl border border-border bg-card p-4 text-left">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-foreground">Raíz</span>
+        <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-foreground"><T es="Raíz" inherit /></span>
         <span dir="rtl" lang="he" className="font-hebrew text-2xl font-bold tracking-widest text-primary">{[...root.root].join("·")}</span>
         <span dir="rtl" lang="he" className="ms-auto flex gap-2 font-hebrew text-2xl">
           {highlightRoot(item.he, root.root).map((w, i) => (
@@ -67,11 +69,11 @@ export function RootChip({ item }: { item: Item }) {
           ))}
         </span>
       </div>
-      <p className="mt-3 text-sm text-foreground">{root.note}</p>
+      <p className="mt-3 text-sm text-foreground">{root.note}<En es={root.note} /></p>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <span>De la misma raíz:</span>
+        <span><T es="De la misma raíz:" /></span>
         <TapHe text={root.rel.he} className="text-xl text-foreground" />
-        <span><i>{root.rel.tr}</i> — {root.rel.es}</span>
+        <span><i>{root.rel.tr}</i> — {root.rel.es}<En es={root.rel.es} /></span>
         <SpeakButton text={root.rel.he} />
       </div>
     </div>
@@ -82,10 +84,10 @@ function UsageNote({ item }: { item: Item }) {
   if (!item.usage) return null;
   return (
     <aside aria-label="Puente de uso" className="w-full rounded-2xl border border-accent bg-card p-4 text-left">
-      <p className="text-xs font-semibold uppercase tracking-wide text-accent-foreground">Puente · registro y cultura</p>
-      <h2 className="mt-2 font-display text-lg text-foreground">{item.usage.register}</h2>
-      <p className="mt-2 text-sm leading-relaxed text-foreground">{item.usage.context}</p>
-      <p className="mt-3 text-sm leading-relaxed text-foreground"><strong>Cuándo NO usarlo: </strong>{item.usage.avoid}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-accent-foreground"><T es="Puente · registro y cultura" inherit /></p>
+      <h2 className="mt-2 font-display text-lg text-foreground">{item.usage.register}<En es={item.usage.register} className="text-sm" /></h2>
+      <p className="mt-2 text-sm leading-relaxed text-foreground">{item.usage.context}<En es={item.usage.context} className="mt-1" /></p>
+      <p className="mt-3 text-sm leading-relaxed text-foreground"><strong>Cuándo NO usarlo: </strong>{item.usage.avoid}<En text={`When NOT to use it: ${en(item.usage.avoid) ?? ""}`} className="mt-1" /></p>
     </aside>
   );
 }
@@ -98,26 +100,26 @@ export function LearnCard({ item, onNext }: { item: Item; onNext: () => void }) 
   useEffect(() => { autoSpeak(text); }, [text]);
   return (
     <div className="flex flex-col items-center gap-4 text-center">
-      <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-foreground">Nuevo · {item.kind}</span>
+      <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-foreground"><T es={`Nuevo · ${item.kind}`} inherit /></span>
       <button onClick={() => speak(text)} aria-label="Escuchar" className="rounded-3xl border border-border bg-card px-10 py-8 shadow-card transition active:scale-95">
         <He text={item.he} className="text-7xl text-foreground" vowels={vowels} />
       </button>
       {item.kind !== "letra" && (
         <button type="button" aria-pressed={!vowels} onClick={() => setShow(!vowels)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-muted-foreground">
-          {vowels ? <><EyeOff className="h-4 w-4" /> Ocultar vocales</> : <><Eye className="h-4 w-4" /> Mostrar vocales</>}
+          {vowels ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} <span><T es={vowels ? "Ocultar vocales" : "Mostrar vocales"} /></span>
         </button>
       )}
-      {item.kind !== "letra" && !vowels && <p className="max-w-sm text-xs text-muted-foreground">Así se escribe de verdad: en la calle, en el móvil y en los periódicos no hay vocales.</p>}
+      {item.kind !== "letra" && !vowels && <p className="max-w-sm text-xs text-muted-foreground"><T es="Así se escribe de verdad: en la calle, en el móvil y en los periódicos no hay vocales." /></p>}
       <p className="text-lg italic text-muted-foreground">{item.tr}</p>
-      <p className="font-display text-2xl text-foreground">{item.es}</p>
-      {item.note && <p className="max-w-sm text-sm leading-relaxed text-foreground">{item.note}</p>}
+      <p className="font-display text-2xl text-foreground">{item.es}<En es={item.es} className="mt-1 text-base" /></p>
+      {item.note && <p className="max-w-sm text-sm leading-relaxed text-foreground">{item.note}<En es={item.note} className="mt-1" /></p>}
       <div className="flex items-center gap-2">
         <SpeakButton text={text} />
-        <button type="button" onClick={() => speak(text, true, true)} className="min-h-11 rounded-full border border-border px-3 text-sm text-muted-foreground">Escuchar lento</button>
+        <button type="button" onClick={() => speak(text, true, true)} className="min-h-11 rounded-full border border-border px-3 text-sm text-muted-foreground"><T es="Escuchar lento" /></button>
       </div>
       <RootChip item={item} />
       <UsageNote item={item} />
-      <button autoFocus onClick={onNext} className={cn(primaryBtn, "mt-2")}>Entendido</button>
+      <button autoFocus onClick={onNext} className={cn(primaryBtn, "mt-2")}><T es="Entendido" inherit /></button>
     </div>
   );
 }
@@ -128,23 +130,23 @@ export function BridgeCard({ note, onNext }: { note: Bridge; onNext: () => void 
       <div className="rounded-3xl border-2 border-accent bg-card p-6 shadow-card">
         <div className="flex items-center gap-3 text-accent-foreground">
           <BridgeArc className="h-5 w-14" />
-          <span className="text-xs font-semibold uppercase tracking-widest">Puente · del español al hebreo</span>
+          <span className="text-xs font-semibold uppercase tracking-widest"><T es="Puente · del español al hebreo" inherit /></span>
         </div>
-        <h2 className="mt-3 font-display text-2xl text-foreground">{note.title}</h2>
-        <p className="mt-3 leading-relaxed text-foreground">{note.body}</p>
+        <h2 className="mt-3 font-display text-2xl text-foreground">{note.title}<En es={note.title} className="mt-1 text-sm" /></h2>
+        <p className="mt-3 leading-relaxed text-foreground">{note.body}<En es={note.body} className="mt-2 text-sm" /></p>
         {note.ex && (
           <ul className="mt-4 space-y-2">
             {note.ex.map((e) => (
               <li key={e.he} className="flex flex-wrap items-center gap-2 rounded-2xl bg-muted px-3 py-2">
                 <SpeakButton text={e.he} />
                 <TapHe text={e.he} className="text-2xl text-foreground" vowels={note.alwaysVowels ? true : undefined} />
-                <span className="text-sm text-muted-foreground"><i>{e.tr}</i> — {e.es}</span>
+                <span className="text-sm text-muted-foreground"><i>{e.tr}</i> — {e.es}<En es={e.es} /></span>
               </li>
             ))}
           </ul>
         )}
       </div>
-      <button autoFocus onClick={onNext} className={cn(primaryBtn, "mt-6")}>Seguir</button>
+      <button autoFocus onClick={onNext} className={cn(primaryBtn, "mt-6")}><T es="Seguir" inherit /></button>
     </div>
   );
 }
@@ -153,17 +155,17 @@ export function BridgeCard({ note, onNext }: { note: Bridge; onNext: () => void 
 export function FadeCard({ item, onNext }: { item: Item; onNext: () => void }) {
   return (
     <div className="text-center">
-      <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-foreground">Lectura real</span>
-      <h2 className="mt-4 font-display text-3xl text-foreground">Ahora, sin vocales</h2>
+      <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-foreground"><T es="Lectura real" inherit /></span>
+      <h2 className="mt-4 font-display text-3xl text-foreground"><T es="Ahora, sin vocales" /></h2>
       <div className="mt-6 flex items-center justify-center gap-4">
         <TapHe text={item.he} say={said(item)} className="text-4xl text-muted-foreground" vowels />
         <span aria-hidden="true" className="text-2xl text-muted-foreground">→</span>
         <TapHe text={item.he} say={said(item)} className="text-4xl text-foreground" vowels={false} />
       </div>
       <p className="mx-auto mt-6 max-w-lg rounded-2xl bg-card p-5 text-left leading-relaxed text-foreground shadow-card">
-        En Israel, los letreros, los mensajes y los periódicos se escriben solo con consonantes: los puntitos son para los niños y para quien empieza. Es como leer «q tl?» en un mensaje: tu cabeza pone las vocales. En los próximos ejercicios algunas palabras vendrán así. Si te atascas, toca «Ver vocales».
+        <T es="En Israel, los letreros, los mensajes y los periódicos se escriben solo con consonantes: los puntitos son para los niños y para quien empieza. Es como leer «q tl?» en un mensaje: tu cabeza pone las vocales. En los próximos ejercicios algunas palabras vendrán así. Si te atascas, toca «Ver vocales»." />
       </p>
-      <button autoFocus onClick={onNext} className={cn(primaryBtn, "mt-8")}>Vamos</button>
+      <button autoFocus onClick={onNext} className={cn(primaryBtn, "mt-8")}><T es="Vamos" inherit /></button>
     </div>
   );
 }
@@ -179,7 +181,7 @@ export function MultipleChoice({ item, dir, opts, reading, onAnswer, onNext }: {
   return (
     <div>
       <p className="mb-4 text-center text-sm font-medium text-muted-foreground">
-        {reading ? "Lee sin vocales, como en la vida real. ¿Qué significa?" : item.kind === "letra" ? (dir === "he-es" ? "¿Qué letra es?" : "¿Cuál es esta letra?") : dir === "he-es" ? "¿Qué significa?" : "¿Cómo se dice en hebreo?"}
+        <T es={reading ? "Lee sin vocales, como en la vida real. ¿Qué significa?" : item.kind === "letra" ? (dir === "he-es" ? "¿Qué letra es?" : "¿Cuál es esta letra?") : dir === "he-es" ? "¿Qué significa?" : "¿Cómo se dice en hebreo?"} />
       </p>
       <Prompt item={item} dir={dir} reading={reading} reveal={!!picked} />
       <div className="mt-8 grid grid-cols-2 gap-3">
@@ -189,7 +191,7 @@ export function MultipleChoice({ item, dir, opts, reading, onAnswer, onNext }: {
             <button key={o.id} onClick={() => pick(o)}
               className={cn("min-h-16 rounded-2xl border-2 bg-card px-3 py-3 text-foreground transition hover:border-primary",
                 state === "right" && "border-success bg-success/15", state === "wrong" && "border-destructive bg-destructive/10", !state && "border-border")}>
-              {dir === "he-es" ? <span className="text-base">{o.es}</span> : <He text={o.he} className="text-2xl" />}
+              {dir === "he-es" ? <span className="text-base">{o.es}<En es={o.es} /></span> : <He text={o.he} className="text-2xl" />}
             </button>
           );
         })}
@@ -210,12 +212,12 @@ export function TypeSpanish({ item, onAnswer, onNext }: { item: Item; onAnswer: 
   };
   return (
     <div>
-      <p className="mb-4 text-center text-sm font-medium text-muted-foreground">Traduce al español (escribe con tildes)</p>
+      <p className="mb-4 text-center text-sm font-medium text-muted-foreground"><T es="Traduce al español (escribe con tildes)" /></p>
       <Prompt item={item} dir="he-es" />
       <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="mt-8">
         <input autoFocus value={val} onChange={(e) => setVal(e.target.value)} disabled={!!fb} lang="es" aria-label="Tu traducción al español"
           placeholder="Tu traducción…" className="w-full rounded-2xl border-2 border-border bg-card px-4 py-4 text-lg text-foreground outline-hidden focus:border-primary" />
-        {!fb && <button className={cn(primaryBtn, "mt-3")}>Comprobar</button>}
+        {!fb && <button className={cn(primaryBtn, "mt-3")}><T es="Comprobar" inherit /></button>}
       </form>
       <FeedbackBar fb={fb} item={item} onNext={onNext} />
     </div>
@@ -233,8 +235,8 @@ export function Tiles({ item, tiles, onAnswer, onNext }: { item: Item; tiles: st
   };
   return (
     <div>
-      <p className="mb-4 text-center text-sm font-medium text-muted-foreground">Construye la frase en hebreo (de derecha a izquierda). Toca una palabra para oírla.</p>
-      <p className="text-center font-display text-3xl text-foreground">{item.es}</p>
+      <p className="mb-4 text-center text-sm font-medium text-muted-foreground"><T es="Construye la frase en hebreo (de derecha a izquierda). Toca una palabra para oírla." /></p>
+      <p className="text-center font-display text-3xl text-foreground">{item.es}<En es={item.es} className="mt-1 text-base" /></p>
       <div dir="rtl" className="mt-8 flex min-h-16 flex-wrap gap-2 rounded-2xl border-2 border-dashed border-border p-3">
         {chosen.map((i) => (
           <button key={i} disabled={!!fb} onClick={() => setChosen(chosen.filter((c) => c !== i))} className="min-h-11 rounded-xl bg-primary px-3 py-2 text-primary-foreground">
@@ -250,7 +252,7 @@ export function Tiles({ item, tiles, onAnswer, onNext }: { item: Item; tiles: st
           </button>
         ))}
       </div>
-      {!fb && <button onClick={check} disabled={chosen.length !== tiles.length} className={cn(primaryBtn, "mt-6 disabled:opacity-40")}>Comprobar</button>}
+      {!fb && <button onClick={check} disabled={chosen.length !== tiles.length} className={cn(primaryBtn, "mt-6 disabled:opacity-40")}><T es="Comprobar" inherit /></button>}
       <FeedbackBar fb={fb} item={item} onNext={onNext} />
     </div>
   );
@@ -346,14 +348,14 @@ export function Shadow({ item, onNext }: { item: Item; onNext: () => void }) {
 
   return (
     <div className="flex flex-col items-center gap-4 text-center">
-      <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-foreground">Dilo tú</span>
-      <p className="text-sm text-muted-foreground">Escucha y repite en voz alta, como un eco.</p>
+      <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-foreground"><T es="Dilo tú" inherit /></span>
+      <p className="text-sm text-muted-foreground"><T es="Escucha y repite en voz alta, como un eco." /></p>
       <div className="flex items-center gap-2">
         <TapHe text={item.he} say={text} className="text-5xl text-foreground" />
         <SpeakButton text={text} />
       </div>
       {s.settings.translit && <p className="text-lg italic text-muted-foreground">{item.tr}</p>}
-      <p className="font-display text-xl text-foreground">{item.es}</p>
+      <p className="font-display text-xl text-foreground">{item.es}<En es={item.es} className="mt-1 text-sm" /></p>
       <UsageNote item={item} />
 
       {mode !== "none" && mode !== null && (
@@ -362,37 +364,37 @@ export function Shadow({ item, onNext }: { item: Item; onNext: () => void }) {
             className={cn("mt-2 inline-flex h-20 w-20 items-center justify-center rounded-full shadow-card transition active:scale-95", live ? "animate-pulse bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground")}>
             {live ? <Square className="h-7 w-7" /> : <Mic className="h-8 w-8" />}
           </button>
-          <p className="text-sm text-muted-foreground">{live ? (mode === "rec" ? "Te escucho…" : "Grabando… toca para parar") : mode === "rec" ? "Toca el micrófono y di la frase" : "Toca para grabarte y oírte junto al modelo"}</p>
+          <p className="text-sm text-muted-foreground"><T es={live ? (mode === "rec" ? "Te escucho…" : "Grabando… toca para parar") : mode === "rec" ? "Toca el micrófono y di la frase" : "Toca para grabarte y oírte junto al modelo"} /></p>
         </>
       )}
-      {mode === "none" && !note && <p className="max-w-sm text-sm text-muted-foreground">Este dispositivo no permite usar el micrófono aquí. Repite la frase en voz alta dos o tres veces.</p>}
-      {note && <p role="status" className="max-w-sm text-sm text-muted-foreground">{note}</p>}
+      {mode === "none" && !note && <p className="max-w-sm text-sm text-muted-foreground"><T es="Este dispositivo no permite usar el micrófono aquí. Repite la frase en voz alta dos o tres veces." /></p>}
+      {note && <p role="status" className="max-w-sm text-sm text-muted-foreground"><T es={note} /></p>}
 
       {v && (
         <div role="status" className={cn("w-full rounded-2xl p-4", v.cls)}>
-          <p className="font-display text-xl">{v.title}</p>
-          <p className="mt-1 text-sm text-foreground">{v.body}</p>
-          <p className="mt-2 text-sm text-foreground">Esto oí: {heard ? <span dir="rtl" lang="he" className="font-hebrew text-xl">{heard}</span> : "nada claro"}</p>
+          <p className="font-display text-xl"><T es={v.title} inherit /></p>
+          <p className="mt-1 text-sm text-foreground"><T es={v.body} /></p>
+          <p className="mt-2 text-sm text-foreground">Esto oí: {heard ? <span dir="rtl" lang="he" className="font-hebrew text-xl">{heard}</span> : "nada claro"}<En text={heard ? "This is what I heard (above)" : "I heard nothing clear"} /></p>
         </div>
       )}
 
       {mode === "tape" && clip && (
         <div className="w-full rounded-2xl border border-border bg-card p-4 text-left">
-          <p className="text-sm font-semibold text-foreground">Tu voz</p>
+          <p className="text-sm font-semibold text-foreground"><T es="Tu voz" /></p>
           <audio controls src={clip} className="mt-2 w-full" />
           <div className="mt-3 flex items-center gap-3">
             <SpeakButton text={text} />
-            <p className="text-sm text-muted-foreground">El modelo. Escúchalos uno tras otro.</p>
+            <p className="text-sm text-muted-foreground"><T es="El modelo. Escúchalos uno tras otro." /></p>
           </div>
         </div>
       )}
       {((mode === "tape" && clip) || mode === "none") && !won && (
-        <button type="button" onClick={win} className="min-h-11 w-full rounded-xl border-2 border-success py-3 font-semibold text-success">¡Me salió!</button>
+        <button type="button" onClick={win} className="min-h-11 w-full rounded-xl border-2 border-success py-3 font-semibold text-success"><T es="¡Me salió!" inherit /></button>
       )}
-      {won && mode !== "rec" && <p role="status" className="font-display text-xl text-success">¡Perfecto!</p>}
+      {won && mode !== "rec" && <p role="status" className="font-display text-xl text-success"><T es="¡Perfecto!" inherit /></p>}
 
-      <p className="text-xs text-muted-foreground">La has dicho bien {count} {count === 1 ? "vez" : "veces"}. Con 3 cuenta como frase que ya dices sin pensar.</p>
-      <button onClick={onNext} className={cn(won ? primaryBtn : "w-full rounded-xl border-2 border-border py-3.5 font-semibold text-foreground")}>{won ? "Continuar" : "Saltar por ahora"}</button>
+      <p className="text-xs text-muted-foreground">La has dicho bien {count} {count === 1 ? "vez" : "veces"}. Con 3 cuenta como frase que ya dices sin pensar.<En text={`You have said it well ${count} ${count === 1 ? "time" : "times"}. At 3 it counts as a phrase you say without thinking.`} /></p>
+      <button onClick={onNext} className={cn(won ? primaryBtn : "w-full rounded-xl border-2 border-border py-3.5 font-semibold text-foreground")}><T es={won ? "Continuar" : "Saltar por ahora"} inherit /></button>
     </div>
   );
 }

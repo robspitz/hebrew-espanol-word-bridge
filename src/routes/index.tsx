@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Lock, Flame, Star, Repeat, Timer, MessageCircle, Volume2 } from "lucide-react";
 import { InstallHint } from "@/components/install-hint";
-import { BridgeArc, Logo, Shell } from "@/components/ui-bits";
+import { BridgeArc, En, Logo, Shell, T } from "@/components/ui-bits";
 import { ADULT_IDS, LESSONS } from "@/lib/content";
 import { accessTo, pathFor } from "@/lib/path";
 import { speak } from "@/lib/speech";
@@ -61,17 +61,17 @@ function Home() {
           <aside aria-label="Un puente de muestra" className="mt-6 rounded-2xl bg-primary-foreground/10 p-5">
             <div className="flex items-center gap-3 opacity-90">
               <BridgeArc className="h-5 w-14" />
-              <span className="text-xs font-semibold uppercase tracking-widest">Puente · del español al hebreo</span>
+              <span className="text-xs font-semibold uppercase tracking-widest"><T es="Puente · del español al hebreo" inherit /></span>
             </div>
-            <h2 className="mt-3 font-display text-2xl">{first.puente.title}</h2>
-            <p className="mt-2 leading-relaxed opacity-95">{first.puente.body}</p>
+            <h2 className="mt-3 font-display text-2xl">{first.puente.title}<En inherit es={first.puente.title} className="mt-1 text-sm" /></h2>
+            <p className="mt-2 leading-relaxed opacity-95">{first.puente.body}<En inherit es={first.puente.body} className="mt-2 text-sm" /></p>
             <ul className="mt-4 flex flex-wrap gap-2">
               {first.puente.ex?.map((e) => (
                 <li key={e.he}>
                   <button type="button" onClick={() => speak(e.he)} aria-label={`Escuchar ${e.tr}`} className="flex min-h-11 items-center gap-2 rounded-2xl bg-primary-foreground/15 px-3 py-2 transition active:scale-95">
                     <Volume2 className="h-4 w-4 shrink-0" />
                     <span dir="rtl" lang="he" className="font-hebrew text-2xl">{e.he}</span>
-                    <span className="text-sm opacity-90"><i>{e.tr}</i> — {e.es}</span>
+                    <span className="text-start text-sm opacity-90"><i>{e.tr}</i> — {e.es}<En inherit es={e.es} /></span>
                   </button>
                 </li>
               ))}
@@ -110,7 +110,7 @@ function Home() {
               </div>
               <div className="flex-1">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lección {i + 1}</p>
-                <p className="font-display text-lg text-foreground">{l.title}</p>
+                <p className="font-display text-lg text-foreground">{l.title}<En es={l.title} className="text-sm" /></p>
                 <p className="text-sm text-muted-foreground">{l.items.length} elementos</p>
               </div>
               {!unlocked && <Lock className="h-5 w-5 text-muted-foreground" />}

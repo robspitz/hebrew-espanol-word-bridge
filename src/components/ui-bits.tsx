@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { hideVowels, LESSONS } from "@/lib/content";
+import { en } from "@/lib/english";
 import { installSpeechUnlock, NO_VOICE_EVENT, speak, voiceDiagnostics } from "@/lib/speech";
 import { actions, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,27 @@ export function He({ text, className, vowels }: { text: string; className?: stri
       {(vowels ?? settings.niqqud) ? text : hideVowels(text)}
     </span>
   );
+}
+
+/**
+ * English help: a smaller, muted line beneath the Spanish, only while «EN» is on.
+ * `es` looks the translation up; `text` gives it directly for lines built from numbers.
+ * `inherit` keeps the surrounding colour, for coloured buttons and panels.
+ */
+export function En({ es, text, inherit, className }: { es?: string | undefined; text?: string | undefined; inherit?: boolean; className?: string }) {
+  const { settings } = useStore();
+  const line = text ?? (es ? en(es) : undefined);
+  if (!settings.english || !line) return null;
+  return (
+    <span lang="en" dir="ltr" data-en className={cn("block font-sans text-[max(0.72em,0.7rem)] font-normal normal-case not-italic leading-snug tracking-normal", inherit ? "opacity-75" : "text-muted-foreground", className)}>
+      {line}
+    </span>
+  );
+}
+
+/** Spanish first, with its English help line beneath when «EN» is on. */
+export function T({ es, text, inherit }: { es: string; text?: string | undefined; inherit?: boolean }) {
+  return <>{es}<En es={es} text={text} {...(inherit ? { inherit } : {})} /></>;
 }
 
 /** Hebrew you can tap to hear. */
@@ -64,12 +86,14 @@ export function Logo({ large }: { large?: boolean }) {
   );
 }
 
-function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
+function Toggle({ label, on, onChange, title, name }: { label: string; on: boolean; onChange: (v: boolean) => void; title?: string; name?: string }) {
   return (
     <button
       type="button"
       onClick={() => onChange(!on)}
       aria-pressed={on}
+      title={title}
+      aria-label={name}
       className={cn("min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3 text-sm font-medium transition", on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}
     >
       {label}
@@ -197,6 +221,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Toggle label="Sin vocales" on={!s.settings.niqqud} onChange={(v) => actions.setSetting("niqqud", !v)} />
             <Toggle label="Pronunciación" on={s.settings.translit} onChange={(v) => actions.setSetting("translit", v)} />
             <Toggle label="🌶️ Palabrotas" on={s.settings.swearing} onChange={setSwearing} />
+            <Toggle label="EN" name="EN: ayuda en inglés" title="Muestra una ayuda en inglés, más pequeña, debajo del español" on={s.settings.english} onChange={(v) => actions.setSetting("english", v)} />
           </div>
         </div>
       </header>
