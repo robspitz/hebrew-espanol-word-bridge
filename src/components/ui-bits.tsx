@@ -1,30 +1,62 @@
 import { Link } from "@tanstack/react-router";
-import { Volume2 } from "lucide-react";
-import type { ReactNode } from "react";
-import { stripNiqqud, type Item } from "@/lib/content";
-import { speak } from "@/lib/learn";
+import { Volume2, VolumeX } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { stripNiqqud } from "@/lib/content";
+import { speak } from "@/lib/speech";
 import { actions, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-export function He({ text, className }: { text: string; className?: string }) {
+/** Hebrew text, right to left. `vowels` overrides the «Sin vocales» setting for this one word. */
+export function He({ text, className, vowels }: { text: string; className?: string; vowels?: boolean | undefined }) {
   const { settings } = useStore();
   return (
     <span dir="rtl" lang="he" className={cn("font-hebrew", className)}>
-      {settings.niqqud ? text : stripNiqqud(text)}
+      {(vowels ?? settings.niqqud) ? text : stripNiqqud(text)}
     </span>
   );
 }
 
-export function SpeakButton({ item, className }: { item: Item; className?: string }) {
+/** Hebrew you can tap to hear. */
+export function TapHe({ text, say, className, vowels }: { text: string; say?: string | undefined; className?: string; vowels?: boolean | undefined }) {
+  return (
+    <button type="button" onClick={() => speak(say ?? text)} aria-label={`Escuchar ${stripNiqqud(text)}`} className="rounded-2xl px-2 py-1 transition hover:bg-muted active:scale-95">
+      <He text={text} className={className ?? ""} vowels={vowels} />
+    </button>
+  );
+}
+
+export function SpeakButton({ text, className }: { text: string; className?: string }) {
   return (
     <button
       type="button"
       aria-label="Escuchar pronunciación"
-      onClick={(e) => { e.stopPropagation(); speak(item.say ?? item.he); }}
-      className={cn("inline-flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition hover:scale-105 active:scale-95", className)}
+      onClick={(e) => { e.stopPropagation(); speak(text); }}
+      className={cn("inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition hover:scale-105 active:scale-95", className)}
     >
       <Volume2 className="h-5 w-5" />
     </button>
+  );
+}
+
+export function BridgeArc({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 20" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={className}>
+      <path d="M2 4h116M6 18C30 2 90 2 114 18M33 4v5M60 4v2M87 4v5" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+/** «Gesher» reads left to right and «גשר» right to left; they meet in the middle, over the bridge. */
+export function Logo({ large }: { large?: boolean }) {
+  return (
+    <span dir="ltr" className="inline-flex flex-col">
+      <span className={cn("flex items-baseline gap-2 leading-none", large ? "text-5xl sm:text-6xl" : "text-2xl")}>
+        <span className="font-display">Gesher</span>
+        <span aria-hidden="true" className={cn("self-center rounded-full bg-current opacity-60", large ? "h-2.5 w-2.5" : "h-1.5 w-1.5")} />
+        <span dir="rtl" lang="he" className="font-hebrew font-bold">גשר</span>
+      </span>
+      <BridgeArc className={cn("w-full opacity-80", large ? "mt-2 h-7" : "mt-1 h-3")} />
+    </span>
   );
 }
 
@@ -34,31 +66,65 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
       type="button"
       onClick={() => onChange(!on)}
       aria-pressed={on}
-      className={cn("rounded-full border px-3 py-1 text-xs font-medium transition", on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}
+      className={cn("min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3 text-sm font-medium transition", on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}
     >
       {label}
     </button>
   );
 }
 
+/** null while the device is still listing its voices. */
+function useHebrewVoice() {
+  const [has, setHas] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!("speechSynthesis" in window)) { setHas(false); return; }
+    const check = () => {
+      const ok = speechSynthesis.getVoices().some((v) => /^(he|iw)/i.test(v.lang));
+      if (ok) setHas(true);
+      return ok;
+    };
+    if (check()) return;
+    speechSynthesis.addEventListener("voiceschanged", check);
+    const t = window.setTimeout(() => { if (!check()) setHas(false); }, 2000);
+    return () => { speechSynthesis.removeEventListener("voiceschanged", check); window.clearTimeout(t); };
+  }, []);
+  return has;
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const s = useStore();
+  const voice = useHebrewVoice();
+  const muted = s.settings.muted;
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="font-hebrew text-2xl text-primary">עִבְרִית</span>
-            <span className="font-display text-lg text-foreground">Ivrit</span>
-          </Link>
-          <div className="flex flex-wrap items-center gap-2">
-            <Toggle label="Vocales" on={s.settings.niqqud} onChange={(v) => actions.setSetting("niqqud", v)} />
+      <header className="top-0 sm:sticky z-10 border-b border-border bg-background/90 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
+          <Link to="/" aria-label="Gesher, inicio" className="text-primary"><Logo /></Link>
+          <button
+            type="button"
+            aria-pressed={muted}
+            aria-label={muted ? "Activar el audio automático" : "Silenciar el audio automático"}
+            title={muted ? "Audio automático apagado" : "Audio automático encendido"}
+            onClick={() => actions.setSetting("muted", !muted)}
+            className={cn("inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition sm:order-3", muted ? "border-border bg-card text-muted-foreground" : "border-primary bg-primary text-primary-foreground")}
+          >
+            {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+          </button>
+          <div className="flex w-full items-center gap-2 overflow-x-auto sm:order-2 sm:ms-auto sm:w-auto">
+            <Toggle label="Sin vocales" on={!s.settings.niqqud} onChange={(v) => actions.setSetting("niqqud", !v)} />
             <Toggle label="Pronunciación" on={s.settings.translit} onChange={(v) => actions.setSetting("translit", v)} />
             <Toggle label="🌶️ Palabrotas" on={s.settings.swearing} onChange={(v) => actions.setSetting("swearing", v)} />
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-8">{children}</main>
+      <main className="mx-auto max-w-3xl px-4 py-8">
+        {voice === false && (
+          <p role="status" className="mb-6 rounded-2xl bg-accent/50 p-4 text-sm text-accent-foreground">
+            Este dispositivo no tiene una voz en hebreo, así que los altavoces no sonarán aquí. Puedes seguir aprendiendo con la pronunciación escrita, o instalar una voz hebrea en los ajustes de tu dispositivo.
+          </p>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

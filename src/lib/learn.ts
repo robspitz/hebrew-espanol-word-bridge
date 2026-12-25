@@ -1,17 +1,5 @@
 import type { Item } from "./content";
 
-export function speak(text: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "he-IL";
-  u.rate = 0.8;
-  const v = speechSynthesis.getVoices().find((v) => /^(he|iw)/i.test(v.lang));
-  if (v) u.voice = v;
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
-  return true;
-}
-
 export function rng(seed: string) {
   let h = 1779033703;
   for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 3432918353);
@@ -42,7 +30,7 @@ const norm = (s: string) =>
 const normKeepAccents = (s: string) =>
   s.toLowerCase().replace(/\([^)]*\)/g, "").replace(/[¿?¡!.,;:«»"]/g, "").replace(/\s+/g, " ").trim();
 
-function lev(a: string, b: string) {
+export function lev(a: string, b: string) {
   const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
   for (let j = 1; j <= b.length; j++) d[0]![j] = j;
   for (let i = 1; i <= a.length; i++)

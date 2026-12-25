@@ -2,17 +2,19 @@ import { useSyncExternalStore } from "react";
 import { newCard, schedule, type Grade, type SrsCard } from "./srs";
 
 export type Dir = "he-es" | "es-he";
-export type Settings = { niqqud: boolean; translit: boolean; swearing: boolean };
+export type Settings = { niqqud: boolean; translit: boolean; swearing: boolean; muted: boolean };
 export type State = {
   completed: string[];
   cards: Record<string, SrsCard>;
   settings: Settings;
   xp: number;
   streak: { count: number; last: string | null };
+  /** How many times each phrase was said aloud successfully. */
+  shadow: Record<string, number>;
 };
 
 const KEY = "ivrit-es-v1";
-const DEFAULT: State = { completed: [], cards: {}, settings: { niqqud: true, translit: true, swearing: false }, xp: 0, streak: { count: 0, last: null } };
+const DEFAULT: State = { completed: [], cards: {}, settings: { niqqud: true, translit: true, swearing: false, muted: false }, xp: 0, streak: { count: 0, last: null }, shadow: {} };
 
 let state: State = DEFAULT;
 let loaded = false;
@@ -23,7 +25,10 @@ function load() {
   loaded = true;
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) state = { ...DEFAULT, ...JSON.parse(raw) };
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<State>;
+      state = { ...DEFAULT, ...saved, settings: { ...DEFAULT.settings, ...saved.settings }, shadow: saved.shadow ?? {} };
+    }
   } catch { /* ignore */ }
 }
 
@@ -41,6 +46,11 @@ export function useStore() {
     () => DEFAULT,
   );
 }
+
+export function getState() { load(); return state; }
+
+/** Phrases said aloud successfully three or more times. */
+export const fluentCount = (shadow: Record<string, number>) => Object.values(shadow).filter((n) => n >= 3).length;
 
 export const cardId = (itemId: string, dir: Dir) => `${itemId}:${dir}`;
 
@@ -65,6 +75,11 @@ export const actions = {
     });
     touchStreak();
   },
+  shadowOk(itemId: string) {
+    set((s) => ({ ...s, xp: s.xp + 5, shadow: { ...s.shadow, [itemId]: (s.shadow[itemId] ?? 0) + 1 } }));
+    touchStreak();
+  },
+  touch() { touchStreak(); },
   reset() { set(() => DEFAULT); },
 };
 

@@ -1,17 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Lock, Flame, Star, Repeat } from "lucide-react";
-import { Shell } from "@/components/ui-bits";
+import { Check, Lock, Flame, Star, Repeat, Timer, MessageCircle } from "lucide-react";
+import { Logo, Shell } from "@/components/ui-bits";
 import { ADULT_IDS, LESSONS } from "@/lib/content";
-import { useStore } from "@/lib/store";
+import { fluentCount, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Ivrit — Aprende hebreo desde el español" },
-      { name: "description", content: "Lecciones, tarjetas y quizzes con repaso espaciado para aprender hebreo en español, desde el alfabeto." },
-      { property: "og:title", content: "Ivrit — Aprende hebreo desde el español" },
-      { property: "og:description", content: "Del alefbet a las primeras frases, con audio, vocales opcionales y repaso espaciado." },
+      { title: "Gesher גשר — Hebreo desde tu español" },
+      { name: "description", content: "Hebreo desde tu español: de puente a gesher. Lecciones con audio, práctica de voz, lectura sin vocales y repaso espaciado." },
+      { property: "og:title", content: "Gesher גשר — Hebreo desde tu español" },
+      { property: "og:description", content: "De puente a gesher: del alefbet a tus primeras frases dichas en voz alta." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -24,19 +24,32 @@ function Home() {
   const now = Date.now();
   const due = Object.entries(s.cards).filter(([id, c]) => c.due <= now && (s.settings.swearing || !ADULT_IDS.has(id.split(":")[0] ?? ""))).length;
   const learned = Object.keys(s.cards).length;
+  const fluent = fluentCount(s.shadow);
+  const safe = s.streak.last === new Date(now).toDateString();
   const lessons = LESSONS.filter((l) => !l.adult || s.settings.swearing);
 
   return (
     <Shell>
       <section className="rounded-3xl bg-hero p-6 text-primary-foreground shadow-card sm:p-8">
-        <p className="font-hebrew text-lg opacity-80" dir="rtl">!בּוֹא נִלְמַד</p>
-        <h1 className="mt-1 font-display text-3xl sm:text-4xl">¡Vamos a aprender hebreo!</h1>
+        <h1 aria-label="Gesher גשר" className="flex justify-center sm:justify-start"><Logo large /></h1>
+        <p className="mt-4 text-center text-lg opacity-90 sm:text-left">Hebreo desde tu español - de puente a gesher.</p>
         <div className="mt-6 grid grid-cols-3 gap-3 text-center">
           <Stat icon={<Flame className="h-5 w-5" />} value={s.streak.count} label="días seguidos" />
           <Stat icon={<Star className="h-5 w-5" />} value={s.xp} label="puntos" />
           <Stat icon={<Repeat className="h-5 w-5" />} value={learned} label="tarjetas" />
         </div>
-        <Link to="/repaso" className={cn("mt-6 flex items-center justify-center gap-2 rounded-2xl py-4 font-semibold transition", due ? "bg-background text-foreground hover:scale-[1.01]" : "bg-primary-foreground/15")}>
+        <div className="mt-3 flex items-center gap-4 rounded-2xl bg-primary-foreground/10 p-4">
+          <span className="flex items-center gap-2 font-display text-4xl"><MessageCircle className="h-6 w-6" />{fluent}</span>
+          <span>
+            <span className="block font-semibold">Frases que ya dices sin pensar</span>
+            <span className="block text-xs opacity-80">Las que has dicho bien en voz alta 3 veces o más.</span>
+          </span>
+        </div>
+        <Link to="/sesion" className="mt-6 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-background py-4 font-semibold text-foreground transition hover:scale-[1.01]">
+          <Timer className="h-5 w-5" /> Sesión de 2 minutos
+        </Link>
+        <p className="mt-2 text-center text-sm opacity-90">{safe ? "Racha protegida hoy ✓" : "Repaso, una frase en voz alta y una lectura. Protege tu racha."}</p>
+        <Link to="/repaso" className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary-foreground/15 py-3 font-semibold transition">
           {due ? `Repasar ahora · ${due} pendientes` : "Repaso al día ✓ — tarjetas libres"}
         </Link>
       </section>

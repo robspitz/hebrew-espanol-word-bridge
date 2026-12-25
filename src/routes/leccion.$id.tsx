@@ -1,9 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { LearnCard, MultipleChoice, Tiles, TypeSpanish } from "@/components/exercises";
+import { BridgeCard, FadeCard, LearnCard, MultipleChoice, Shadow, Tiles, TypeSpanish } from "@/components/exercises";
 import { ProgressBar, Shell } from "@/components/ui-bits";
-import { ALL_ITEMS, LESSONS, type Item, type Lesson } from "@/lib/content";
+import { ALL_ITEMS, LESSONS, type Bridge, type Item, type Lesson } from "@/lib/content";
 import { options, rng, shuffle } from "@/lib/learn";
 import { actions, cardId } from "@/lib/store";
 import type { Grade } from "@/lib/srs";
@@ -16,9 +16,9 @@ export const Route = createFileRoute("/leccion/$id")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${loaderData?.title ?? "Lección"} — Ivrit` },
+      { title: `${loaderData?.title ?? "Lección"} — Gesher` },
       { name: "description", content: `Lección de hebreo: ${loaderData?.title ?? ""}. Explicaciones en español, audio y ejercicios en ambas direcciones.` },
-      { property: "og:title", content: `${loaderData?.title ?? "Lección"} — Ivrit` },
+      { property: "og:title", content: `${loaderData?.title ?? "Lección"} — Gesher` },
       { property: "og:description", content: "Aprende hebreo desde el español con ejercicios interactivos." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
@@ -31,6 +31,10 @@ export const Route = createFileRoute("/leccion/$id")({
 
 type Step =
   | { t: "intro" }
+  | { t: "bridge"; note: Bridge }
+  | { t: "shadow"; item: Item }
+  | { t: "fade"; item: Item }
+  | { t: "read"; item: Item; opts: Item[] }
   | { t: "learn"; item: Item }
   | { t: "mc"; item: Item; dir: "he-es" | "es-he"; opts: Item[] }
   | { t: "type"; item: Item }
@@ -39,19 +43,27 @@ type Step =
 function buildSteps(lesson: Lesson, attempt: number): Step[] {
   const r = rng(lesson.id + attempt);
   const pool = lesson.items.length >= 4 ? lesson.items : ALL_ITEMS;
-  const steps: Step[] = [{ t: "intro" }];
+  const steps: Step[] = [{ t: "intro" }, { t: "bridge", note: lesson.puente }];
   for (let i = 0; i < lesson.items.length; i += 4) {
     const chunk = lesson.items.slice(i, i + 4);
-    chunk.forEach((item) => steps.push({ t: "learn", item }));
+    chunk.forEach((item) => {
+      steps.push({ t: "learn", item });
+      if (item.kind !== "letra") steps.push({ t: "shadow", item });
+    });
     shuffle(chunk, r).forEach((item) => steps.push({ t: "mc", item, dir: "he-es", opts: options(item, pool, r) }));
   }
   const final: Step[] = [];
+  // Half of the words come back without vowel marks, after a card that explains why.
+  const words = lesson.items.filter((i) => i.kind !== "letra");
+  const unvowelled = new Set(shuffle(words, r).slice(0, Math.ceil(words.length / 2)).map((i) => i.id));
   for (const item of lesson.items) {
     final.push({ t: "mc", item, dir: "es-he", opts: options(item, pool, r) });
     if (item.kind !== "letra") final.push({ t: "type", item });
+    if (unvowelled.has(item.id)) final.push({ t: "read", item, opts: options(item, pool, r) });
     if (item.kind !== "letra" && item.he.split(" ").length > 1) final.push({ t: "tiles", item, tiles: shuffle(item.he.split(" "), r) });
   }
-  return [...steps, ...shuffle(final, r)];
+  const fade: Step[] = words[0] ? [{ t: "fade", item: words[0] }] : [];
+  return [...steps, ...fade, ...shuffle(final, r)];
 }
 
 const dirOf = (s: Step) => (s.t === "mc" ? s.dir : s.t === "tiles" ? "es-he" : "he-es");
@@ -70,7 +82,7 @@ function LessonPage() {
   const step = steps[idx]!;
 
   const answer = (ok: boolean) => {
-    if (step.t === "intro" || step.t === "learn") return;
+    if (step.t !== "mc" && step.t !== "type" && step.t !== "tiles" && step.t !== "read") return;
     const key = cardId(step.item.id, dirOf(step) as "he-es" | "es-he");
     if (!(key in results.current)) results.current[key] = ok ? 2 : 0;
     if (ok) setCorrect((c) => c + 1);
@@ -108,7 +120,7 @@ function LessonPage() {
   return (
     <Shell>
       <div className="mb-8 flex items-center gap-3">
-        <Link to="/" aria-label="Salir" className="text-muted-foreground"><X className="h-6 w-6" /></Link>
+        <Link to="/" aria-label="Salir" className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground"><X className="h-6 w-6" /></Link>
         <ProgressBar value={idx / steps.length} />
       </div>
       <div key={`${attempt}-${idx}`} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
@@ -120,6 +132,10 @@ function LessonPage() {
             <button autoFocus onClick={next} className="mt-8 w-full rounded-xl bg-primary py-3 font-semibold text-primary-foreground">¡Empezar!</button>
           </div>
         )}
+        {step.t === "bridge" && <BridgeCard note={step.note} onNext={next} />}
+        {step.t === "shadow" && <Shadow item={step.item} onNext={next} />}
+        {step.t === "fade" && <FadeCard item={step.item} onNext={next} />}
+        {step.t === "read" && <MultipleChoice reading item={step.item} dir="he-es" opts={step.opts} onAnswer={answer} onNext={next} />}
         {step.t === "learn" && <LearnCard item={step.item} onNext={next} />}
         {step.t === "mc" && <MultipleChoice item={step.item} dir={step.dir} opts={step.opts} onAnswer={answer} onNext={next} />}
         {step.t === "type" && <TypeSpanish item={step.item} onAnswer={answer} onNext={next} />}

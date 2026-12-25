@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RepasoRouteImport } from './routes/repaso'
+import { Route as SesionRouteImport } from './routes/sesion'
 import { Route as LeccionIdRouteImport } from './routes/leccion.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const RepasoRoute = RepasoRouteImport.update({
   path: '/repaso',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SesionRoute = SesionRouteImport.update({
+  id: '/sesion',
+  path: '/sesion',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LeccionIdRoute = LeccionIdRouteImport.update({
   id: '/leccion/$id',
   path: '/leccion/$id',
@@ -32,30 +38,34 @@ const LeccionIdRoute = LeccionIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/repaso': typeof RepasoRoute
+  '/sesion': typeof SesionRoute
   '/leccion/$id': typeof LeccionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/repaso': typeof RepasoRoute
+  '/sesion': typeof SesionRoute
   '/leccion/$id': typeof LeccionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/repaso': typeof RepasoRoute
+  '/sesion': typeof SesionRoute
   '/leccion/$id': typeof LeccionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/repaso' | '/leccion/$id'
+  fullPaths: '/' | '/repaso' | '/sesion' | '/leccion/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/repaso' | '/leccion/$id'
-  id: '__root__' | '/' | '/repaso' | '/leccion/$id'
+  to: '/' | '/repaso' | '/sesion' | '/leccion/$id'
+  id: '__root__' | '/' | '/repaso' | '/sesion' | '/leccion/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   RepasoRoute: typeof RepasoRoute
+  SesionRoute: typeof SesionRoute
   LeccionIdRoute: typeof LeccionIdRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RepasoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sesion': {
+      id: '/sesion'
+      path: '/sesion'
+      fullPath: '/sesion'
+      preLoaderRoute: typeof SesionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/leccion/$id': {
       id: '/leccion/$id'
       path: '/leccion/$id'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   RepasoRoute: RepasoRoute,
+  SesionRoute: SesionRoute,
   LeccionIdRoute: LeccionIdRoute,
 }
 export const routeTree = rootRouteImport

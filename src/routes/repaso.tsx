@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { MultipleChoice, TypeSpanish } from "@/components/exercises";
 import { He, ProgressBar, Shell, SpeakButton } from "@/components/ui-bits";
 import { ADULT_IDS, ALL_ITEMS, ITEM_BY_ID, type Item } from "@/lib/content";
-import { options, shuffle, speak } from "@/lib/learn";
+import { options, shuffle } from "@/lib/learn";
+import { autoSpeak, speak } from "@/lib/speech";
 import { actions, useStore, type Dir } from "@/lib/store";
 import type { Grade } from "@/lib/srs";
 import { cn } from "@/lib/utils";
@@ -12,9 +13,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/repaso")({
   head: () => ({
     meta: [
-      { title: "Repaso espaciado — Ivrit" },
+      { title: "Repaso espaciado — Gesher" },
       { name: "description", content: "Repasa tus tarjetas de hebreo y español justo cuando estás a punto de olvidarlas." },
-      { property: "og:title", content: "Repaso espaciado — Ivrit" },
+      { property: "og:title", content: "Repaso espaciado — Gesher" },
       { property: "og:description", content: "Tarjetas y quizzes de hebreo con repetición espaciada." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -46,6 +47,10 @@ function Review() {
     }));
     setIdx(0); setFlipped(false);
   };
+
+  const cur = queue?.[idx];
+  const auto = cur && cur.mode === "flash" && cur.dir === "he-es" ? (cur.item.say ?? cur.item.he) : null;
+  useEffect(() => { if (auto) autoSpeak(auto); }, [auto, idx]);
 
   const advance = () => { setFlipped(false); setIdx((i) => i + 1); };
   const grade = (g: Grade) => { actions.grade(queue![idx]!.id, g); advance(); };
@@ -107,7 +112,7 @@ function Review() {
                 </div>
               ) : <p className="mt-4 text-sm text-muted-foreground">Toca para ver la respuesta</p>}
             </button>
-            <div className="mt-4 flex justify-center"><SpeakButton item={q.item} /></div>
+            <div className="mt-4 flex justify-center"><SpeakButton text={q.item.say ?? q.item.he} /></div>
             {flipped && (
               <div className="mt-6 grid grid-cols-4 gap-2">
                 {([[0, "Otra vez", "bg-destructive text-destructive-foreground"], [1, "Difícil", "bg-secondary text-secondary-foreground"], [2, "Bien", "bg-primary text-primary-foreground"], [3, "Fácil", "bg-success text-primary-foreground"]] as const).map(([g, label, cls]) => (
