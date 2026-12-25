@@ -1,5 +1,6 @@
 export type Kind = "letra" | "palabra" | "frase" | "oración";
-export type Item = { id: string; he: string; tr: string; es: string; kind: Kind; say?: string | undefined };
+export type Usage = { register: string; context: string; avoid: string };
+export type Item = { id: string; he: string; tr: string; es: string; kind: Kind; say?: string | undefined; usage?: Usage };
 export type Bridge = { title: string; body: string; ex?: { he: string; tr: string; es: string }[] };
 export type Lesson = { id: string; title: string; emoji: string; intro: string; puente: Bridge; items: Item[]; adult?: boolean };
 
@@ -7,6 +8,16 @@ const L = (p: string, rows: [string, string, string, string?][]): Item[] =>
   rows.map(([he, tr, es, say], i) => ({ id: `${p}${i}`, he, tr, es, kind: "letra", say }));
 const W = (p: string, kind: Kind, rows: [string, string, string][]): Item[] =>
   rows.map(([he, tr, es], i) => ({ id: `${p}${i}`, he, tr, es, kind }));
+
+const SLANG_USAGE: Usage[] = [
+  { register: "Informal · no es un insulto", context: "Como «vale» o «genial»: sirve para aceptar un plan entre amigos. Es una expresión de origen árabe muy habitual en el hebreo coloquial israelí.", avoid: "No la uses en una carta formal o una entrevista seria; puede sonar demasiado casual." },
+  { register: "Informal · no es un insulto", context: "Como «guay»: expresa aprobación o entusiasmo. Es un préstamo del árabe que se oye en conversaciones cotidianas en Israel.", avoid: "No la uses en un discurso solemne ni como respuesta a una mala noticia: el entusiasmo quedaría fuera de lugar." },
+  { register: "Coloquial · depende del tono", context: "Literalmente, «una pena por el tiempo»; con entusiasmo significa «¡increíble!». Como «¡qué pasada!», el contexto decide: también puede expresar que algo no merece el tiempo invertido.", avoid: "No la uses sin contexto para dar instrucciones precisas o valorar algo formalmente: puede entenderse de otra manera." },
+  { register: "Insulto · dirigido a una persona", context: "Llama «burro» a alguien: ataca su inteligencia, como en español. «Ya» es una forma de llamar a alguien tomada del árabe. Una broma entre amigos sigue siendo un insulto si el otro no la acepta.", avoid: "No se lo digas a desconocidos, compañeros de trabajo ni a alguien durante una discusión; puede humillar y provocar una pelea." },
+  { register: "Insulto fuerte · rechazo directo", context: "Como «¡vete al diablo!», expresa enfado y expulsa al interlocutor. «Azazel» tiene una referencia bíblica; aquí funciona como una expresión de rechazo, no como una despedida. Esta forma se dirige a un hombre.", avoid: "No la uses para despedirte, bromear con alguien que no conoces bien ni resolver un conflicto: resulta hostil." },
+  { register: "Vulgar · mierda", context: "Puede nombrar excrementos, soltar frustración o describir algo como «una mierda». Igual que en español, decirlo sobre una situación no tiene el mismo efecto que decirlo de una persona.", avoid: "No la uses en atención al público, en clase o en una reunión formal; dirigida a alguien resulta ofensiva." },
+  { register: "Muy vulgar · insulto sexual", context: "Se usa como exclamación de enfado, pero el insulto de origen árabe alude a los genitales de la madre del interlocutor. El equivalente «¡joder!» ayuda a entender su función, no refleja toda su carga ofensiva.", avoid: "No la dirijas a nadie ni la uses con desconocidos, en el trabajo o en una discusión: puede ser mucho más agresiva que un «¡joder!» español." },
+];
 
 export const LESSONS: Lesson[] = [
   {
@@ -113,12 +124,12 @@ export const LESSONS: Lesson[] = [
   {
     id: "jerga", title: "Jerga y palabrotas", emoji: "🌶️", adult: true,
     intro: "Jerga callejera real. Úsala con cuidado: algunas son muy fuertes. Mucha jerga israelí viene del árabe.",
-    puente: { title: "El árabe en la calle, como en el español", body: "El español se quedó con «ojalá», «almohada» y «hasta» del árabe. El hebreo de la calle hizo lo mismo en el siglo XX: «sababa», «ajla» y «yala» son árabe puro. Igual que en español, las palabrotas más fuertes se suavizan entre amigos y ofenden con desconocidos." },
+    puente: { title: "Jerga, confianza y límites", body: "Como en español, no toda la jerga es una palabrota: «sababa» y «ajla» son informales, mientras que otras expresiones insultan directamente. El hebreo coloquial israelí incorpora préstamos del árabe, igual que el español conserva palabras como «ojalá». El tono, la relación y la situación importan, pero la confianza no garantiza que un insulto haga gracia. Aprender a reconocer estas expresiones también es aprender cuándo no decirlas. Practícalas aquí sin dirigirlas a nadie; cada tarjeta explica su registro y sus límites." },
     items: W("j", "frase", [
       ["סַבָּבָּה", "sababa", "¡genial! / vale"], ["אַחְלָה", "ajla", "guay / genial"], ["חֲבָל עַל הַזְּמַן", "javal al hazmán", "¡increíble!"],
       ["יָא חֲמוֹר", "ya jamor", "¡burro! (insulto)"], ["לֵךְ לַעֲזָאזֵל", "lej laazazel", "¡vete al diablo!"],
       ["חָרָא", "jará", "mierda"], ["כּוּס אֶמֶק", "kus emek", "¡joder! (muy vulgar)"],
-    ]),
+    ]).map((item, i) => ({ ...item, usage: SLANG_USAGE[i]! })),
   },
 ];
 

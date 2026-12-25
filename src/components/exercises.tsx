@@ -78,6 +78,18 @@ export function RootChip({ item }: { item: Item }) {
   );
 }
 
+function UsageNote({ item }: { item: Item }) {
+  if (!item.usage) return null;
+  return (
+    <aside aria-label="Puente de uso" className="w-full rounded-2xl border border-accent bg-card p-4 text-left">
+      <p className="text-xs font-semibold uppercase tracking-wide text-accent-foreground">Puente · registro y cultura</p>
+      <h2 className="mt-2 font-display text-lg text-foreground">{item.usage.register}</h2>
+      <p className="mt-2 text-sm leading-relaxed text-foreground">{item.usage.context}</p>
+      <p className="mt-3 text-sm leading-relaxed text-foreground"><strong>Cuándo NO usarlo: </strong>{item.usage.avoid}</p>
+    </aside>
+  );
+}
+
 export function LearnCard({ item, onNext }: { item: Item; onNext: () => void }) {
   const { settings } = useStore();
   const [show, setShow] = useState<boolean | null>(null);
@@ -100,6 +112,7 @@ export function LearnCard({ item, onNext }: { item: Item; onNext: () => void }) 
       <p className="font-display text-2xl text-foreground">{item.es}</p>
       <SpeakButton text={text} />
       <RootChip item={item} />
+      <UsageNote item={item} />
       <button autoFocus onClick={onNext} className={cn(primaryBtn, "mt-2")}>Entendido</button>
     </div>
   );
@@ -337,6 +350,7 @@ export function Shadow({ item, onNext }: { item: Item; onNext: () => void }) {
       </div>
       {s.settings.translit && <p className="text-lg italic text-muted-foreground">{item.tr}</p>}
       <p className="font-display text-xl text-foreground">{item.es}</p>
+      <UsageNote item={item} />
 
       {mode !== "none" && mode !== null && (
         <>

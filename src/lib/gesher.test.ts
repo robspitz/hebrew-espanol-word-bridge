@@ -56,4 +56,13 @@ describe("two-minute session", () => {
   it("needs at least one learned card", () => {
     expect(buildSession({}, {}, now, false)).toBeNull();
   });
+  it("keeps slang available for review and shadowing with its existing toggle enabled", () => {
+    const slang = LESSONS.find((l) => l.id === "jerga")!;
+    const saved = Object.fromEntries(slang.items.map((i) => [`${i.id}:he-es`, newCard(now - 1)]));
+    const steps = buildSession(saved, {}, now, true, () => 0.5)!;
+    expect(steps.filter((s) => s.t === "mc")).toHaveLength(6);
+    expect(steps.find((s) => s.t === "shadow")?.item.id).toMatch(/^j/);
+    expect(buildSession(saved, {}, now, false)).toBeNull();
+    expect(Object.keys(saved)).toHaveLength(7);
+  });
 });
