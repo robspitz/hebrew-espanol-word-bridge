@@ -121,18 +121,49 @@ function VoiceHelp() {
 
 const SLANG_ID = LESSONS.find((l) => l.adult)?.id;
 
-export function Shell({ children }: { children: ReactNode }) {
-  const s = useStore();
+const VOICE_DISMISSED_KEY = "gesher:voice-notice-dismissed";
+// Fallback for browsers that disallow session storage; survives question/page remounts.
+let voiceNoticeDismissed = false;
+
+export function VoiceNotice() {
   const voice = useHebrewVoice();
-  const muted = s.settings.muted;
-  const navigate = useNavigate();
-  const onHome = useLocation({ select: (l) => l.pathname === "/" });
-  const [silent, setSilent] = useState(false);
+  const [dismissed, setDismissed] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+  const [requested, setRequested] = useState(false);
   useEffect(() => {
-    const explain = () => setSilent(true);
+    let saved = voiceNoticeDismissed;
+    try { saved ||= sessionStorage.getItem(VOICE_DISMISSED_KEY) === "1"; } catch { /* private browsing */ }
+    setDismissed(saved);
+    // An explicit listen tap still explains silence, but never opens the large instructions automatically.
+    const explain = () => setRequested(true);
     window.addEventListener(NO_VOICE_EVENT, explain);
     return () => window.removeEventListener(NO_VOICE_EVENT, explain);
   }, []);
+  const dismiss = () => {
+    voiceNoticeDismissed = true;
+    try { sessionStorage.setItem(VOICE_DISMISSED_KEY, "1"); } catch { /* use in-memory fallback */ }
+    setDismissed(true);
+    setRequested(false);
+    setExpanded(false);
+  };
+  if (voice === true || (voice !== false && !requested) || (dismissed && !requested)) return null;
+  return (
+    <div role="status" aria-label="Aviso de voz en hebreo" className="mb-4 rounded-xl bg-accent/50 px-2 text-xs text-accent-foreground sm:text-sm">
+      <div className="flex min-h-11 items-center gap-1">
+        <span className="min-w-0 flex-1">Sin voz en hebreo.</span>
+        <button type="button" aria-expanded={expanded} aria-controls="hebrew-voice-help" onClick={() => setExpanded((v) => !v)} className="min-h-11 shrink-0 px-1 font-semibold underline underline-offset-2">Cómo instalarla</button>
+        <button type="button" aria-label="Cerrar aviso de audio" onClick={dismiss} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"><X className="h-4 w-4" /></button>
+      </div>
+      {expanded && <div id="hebrew-voice-help" className="px-2 pb-3"><VoiceHelp /></div>}
+    </div>
+  );
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const s = useStore();
+  const muted = s.settings.muted;
+  const navigate = useNavigate();
+  const onHome = useLocation({ select: (l) => l.pathname === "/" });
   // Switching the slang on from the path opens its lesson straight away.
   const setSwearing = (on: boolean) => {
     actions.setSetting("swearing", on);
@@ -161,23 +192,9 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-        {voice === false && (
-          <div role="status" className="mb-6 rounded-2xl bg-accent/50 p-4 text-sm text-accent-foreground">
-            <p><strong>Este dispositivo no tiene una voz en hebreo,</strong> así que los altavoces no sonarán hasta que añadas una. Mientras tanto puedes seguir con la pronunciación escrita.</p>
-            <VoiceHelp />
-          </div>
-        )}
+        <VoiceNotice />
         {children}
       </main>
-      {silent && voice === false && (
-        <div role="alert" className="fixed inset-x-3 bottom-3 z-20 mx-auto max-w-xl rounded-2xl border border-border bg-card p-4 text-sm text-foreground shadow-card">
-          <div className="flex items-start gap-2">
-            <p className="flex-1"><strong>No ha sonado nada</strong> porque este dispositivo no tiene una voz en hebreo. Se añade así:</p>
-            <button type="button" aria-label="Cerrar aviso de audio" onClick={() => setSilent(false)} className="-me-2 -mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground"><X className="h-5 w-5" /></button>
-          </div>
-          <VoiceHelp />
-        </div>
-      )}
       <SiteFooter />
     </div>
   );

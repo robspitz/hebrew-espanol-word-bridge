@@ -1,7 +1,7 @@
 export type Kind = "letra" | "palabra" | "frase" | "oración";
 export type Usage = { register: string; context: string; avoid: string };
 export type Item = { id: string; he: string; tr: string; es: string; kind: Kind; say?: string | undefined; usage?: Usage; /** How the sound is made, for a speaker of Spanish from Spain or Latin America. */ note?: string };
-export type Bridge = { title: string; body: string; ex?: { he: string; tr: string; es: string }[] };
+export type Bridge = { title: string; body: string; /** Keep marks when teaching vowels or letter dots. */ alwaysVowels?: boolean; ex?: { he: string; tr: string; es: string }[] };
 export type Lesson = { id: string; title: string; emoji: string; intro: string; puente: Bridge; items: Item[]; adult?: boolean };
 
 const L = (p: string, rows: [string, string, string, string?, string?][]): Item[] =>
@@ -23,7 +23,7 @@ export const LESSONS: Lesson[] = [
   {
     id: "alefbet-1", title: "Alefbet I", emoji: "א",
     intro: "El hebreo se lee de derecha a izquierda y no tiene mayúsculas. Las vocales se marcan con puntitos (nikud) debajo o encima de las letras; en la vida real casi nunca se escriben, por eso puedes ocultarlas arriba.",
-    puente: { title: "La jota ya es tuya", body: "La ח suena como la jota española de «jamón». Para ti es un sonido de casa; no necesitas aprenderlo. Y ojo con ב: en español «b» y «v» suenan igual, pero en hebreo son dos sonidos de una misma letra: con punto dentro es «b», sin punto es «v».", ex: [{ he: "חַם", tr: "jam", es: "caliente" }, { he: "בַּיִת", tr: "báyit", es: "casa" }] },
+    puente: { alwaysVowels: true, title: "La jota ya es tuya", body: "La ח suena como la jota española de «jamón». Para ti es un sonido de casa; no necesitas aprenderlo. Y ojo con ב: en español «b» y «v» suenan igual, pero en hebreo son dos sonidos de una misma letra: con punto dentro es «b», sin punto es «v».", ex: [{ he: "חַם", tr: "jam", es: "caliente" }, { he: "בַּיִת", tr: "báyit", es: "casa" }] },
     items: L("a", [
       ["א", "álef", "Álef (muda)", "אָלֶף"], ["בּ", "bet", "Bet (b)", "בֵּית"], ["ב", "vet", "Vet (v)", "וֵית", "Una «v» de verdad: apoya los dientes de arriba en el labio de abajo, como una «f» con voz. No es la «b» de «vaca»."],
       ["ג", "guímel", "Guímel (g de «gato»)", "גִּימֶל", "Siempre la «g» de «gato» o «guitarra»; nunca la de «gente»."], ["ד", "dálet", "Dálet (d)", "דָּלֶת", "Una «d» firme, como la de «dos»; nunca la «d» blanda de «nada»."], ["ה", "he", "He (h aspirada)", "הֵא", "Un soplo suave de aire, como el vaho con que empañas un cristal. No es muda como la «h» española; al final de palabra casi no suena."],
@@ -34,7 +34,7 @@ export const LESSONS: Lesson[] = [
   {
     id: "alefbet-2", title: "Alefbet II", emoji: "ל",
     intro: "Cinco letras cambian de forma al final de la palabra (letras «sofit»). Fíjate: ך ם ן ף ץ. Es como si en español la «s» final se escribiera distinta.",
-    puente: { title: "Cinco vocales, como en casa", body: "El hebreo moderno tiene las mismas cinco vocales claras del español: a, e, i, o, u. No hay vocales intermedias que adivinar, así que puedes leer la pronunciación escrita tal cual, con tu oído de siempre. La כ sin punto es otra jota, igual que la ח." },
+    puente: { alwaysVowels: true, title: "Cinco vocales, como en casa", body: "El hebreo moderno tiene las mismas cinco vocales claras del español: a, e, i, o, u. No hay vocales intermedias que adivinar, así que puedes leer la pronunciación escrita tal cual, con tu oído de siempre. La כ sin punto es otra jota, igual que la ח." },
     items: L("b", [
       ["י", "yud", "Yud (y, i)", "יוּד"], ["כּ", "kaf", "Kaf (k)", "כַּף"], ["כ", "jaf", "Jaf (j)", "כַף"],
       ["ך", "jaf sofit", "Jaf final", "כַף סוֹפִית"], ["ל", "lámed", "Lámed (l)", "לָמֶד"], ["מ", "mem", "Mem (m)", "מֵם"],

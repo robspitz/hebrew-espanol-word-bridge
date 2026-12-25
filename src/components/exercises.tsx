@@ -134,7 +134,7 @@ export function BridgeCard({ note, onNext }: { note: Bridge; onNext: () => void 
             {note.ex.map((e) => (
               <li key={e.he} className="flex flex-wrap items-center gap-2 rounded-2xl bg-muted px-3 py-2">
                 <SpeakButton text={e.he} />
-                <TapHe text={e.he} className="text-2xl text-foreground" />
+                <TapHe text={e.he} className="text-2xl text-foreground" vowels={note.alwaysVowels ? true : undefined} />
                 <span className="text-sm text-muted-foreground"><i>{e.tr}</i> — {e.es}</span>
               </li>
             ))}
