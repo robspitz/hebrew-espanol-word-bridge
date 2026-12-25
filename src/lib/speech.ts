@@ -4,22 +4,72 @@ import { getState } from "./store";
 
 export const NO_VOICE_EVENT = "gesher:no-voice";
 
+/** Read again on every tap: Safari can populate this list after voiceschanged. */
+export function voiceDiagnostics() {
+  const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+  const voices = synth?.getVoices() ?? [];
+  const voice = voices.find((v) => /^he(?:-|$)/i.test(v.lang))
+    ?? voices.find((v) => /^iw(?:-|$)/i.test(v.lang));
+  return { count: voices.length, voice, supported: !!synth };
+}
+
+const unlocked = new WeakSet<SpeechSynthesis>();
+// Keep Safari's current utterance alive until it finishes.
+let currentUtterance: SpeechSynthesisUtterance | null = null;
+
+export function unlockSpeech() {
+  if (typeof window === "undefined" || !window.speechSynthesis) return;
+  const synth = window.speechSynthesis;
+  if (synth.paused) synth.resume();
+  if (unlocked.has(synth)) return;
+  const warmup = new SpeechSynthesisUtterance(" ");
+  warmup.lang = "he-IL";
+  warmup.volume = 0;
+  synth.speak(warmup);
+  unlocked.add(synth);
+}
+
+/** Capture the gesture before button handlers, without timers or promises. */
+export function installSpeechUnlock() {
+  const unlock = () => {
+    unlockSpeech();
+    remove();
+  };
+  const remove = () => {
+    document.removeEventListener("touchend", unlock, true);
+    document.removeEventListener("click", unlock, true);
+    document.removeEventListener("keydown", unlock, true);
+  };
+  document.addEventListener("touchend", unlock, true);
+  document.addEventListener("click", unlock, true);
+  document.addEventListener("keydown", unlock, true);
+  return remove;
+}
+
 /**
  * Says Hebrew text with the device's Hebrew voice, a little slower than normal.
  * `byUser` marks a tap on a listen button: with no Hebrew voice, the page then explains the silence.
  */
-export function speak(text: string, byUser = true) {
+export function speak(text: string, byUser = true, slow = false) {
   if (typeof window === "undefined") return false;
   const silent = () => { if (byUser) globalThis.dispatchEvent(new Event(NO_VOICE_EVENT)); };
-  if (!("speechSynthesis" in window)) { silent(); return false; }
+  if (!window.speechSynthesis) { silent(); return false; }
+  const synth = window.speechSynthesis;
+  if (byUser) unlockSpeech();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "he-IL";
-  u.rate = 0.85;
-  const v = speechSynthesis.getVoices().find((v) => /^(he|iw)/i.test(v.lang));
+  u.rate = slow ? 0.65 : 0.85;
+  const v = voiceDiagnostics().voice;
   if (v) u.voice = v;
   else silent();
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
+  u.onerror = () => silent();
+  const release = () => { if (currentUtterance === u) currentUtterance = null; };
+  u.onend = release;
+  // Never wait for voiceschanged here: speak must stay inside the tap handler.
+  synth.cancel();
+  if (synth.paused) synth.resume();
+  currentUtterance = u;
+  synth.speak(u);
   return true;
 }
 

@@ -28,7 +28,8 @@ describe("compact voice notice", () => {
   const voices = (hasHebrew = false) => {
     const target = new EventTarget();
     const getVoices = vi.fn(() => hasHebrew ? [{ lang: "he-IL" }] : []);
-    vi.stubGlobal("speechSynthesis", { getVoices, addEventListener: target.addEventListener.bind(target), removeEventListener: target.removeEventListener.bind(target) });
+    vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(public text: string) {} });
+    vi.stubGlobal("speechSynthesis", { getVoices, speak: vi.fn(), cancel: vi.fn(), resume: vi.fn(), paused: false, addEventListener: target.addEventListener.bind(target), removeEventListener: target.removeEventListener.bind(target) });
     return { getVoices, target };
   };
   it("never displays the warning when a Hebrew voice is available", () => {

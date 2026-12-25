@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { hideVowels, LESSONS } from "@/lib/content";
-import { NO_VOICE_EVENT, speak } from "@/lib/speech";
+import { installSpeechUnlock, NO_VOICE_EVENT, speak, voiceDiagnostics } from "@/lib/speech";
 import { actions, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { GesherMark } from "./gesher-mark";
@@ -79,20 +79,28 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
 
 /** null while the device is still listing its voices. */
 function useHebrewVoice() {
-  const [has, setHas] = useState<boolean | null>(null);
+  const [info, setInfo] = useState<{ has: boolean | null; count: number }>({ has: null, count: 0 });
   useEffect(() => {
-    if (!("speechSynthesis" in window)) { setHas(false); return; }
+    const removeUnlock = installSpeechUnlock();
+    if (!window.speechSynthesis) { setInfo({ has: false, count: 0 }); return removeUnlock; }
+    let ready = false;
     const check = () => {
-      const ok = speechSynthesis.getVoices().some((v) => /^(he|iw)/i.test(v.lang));
-      if (ok) setHas(true);
-      return ok;
+      const { voice, count } = voiceDiagnostics();
+      setInfo({ has: voice ? true : ready || count > 0 ? false : null, count });
     };
-    if (check()) return;
-    speechSynthesis.addEventListener("voiceschanged", check);
-    const t = window.setTimeout(() => { if (!check()) setHas(false); }, 2000);
-    return () => { speechSynthesis.removeEventListener("voiceschanged", check); window.clearTimeout(t); };
+    const changed = () => { ready = true; check(); };
+    window.speechSynthesis.addEventListener("voiceschanged", changed);
+    window.addEventListener(NO_VOICE_EVENT, check);
+    check();
+    const t = window.setTimeout(changed, 2000);
+    return () => {
+      window.speechSynthesis.removeEventListener("voiceschanged", changed);
+      window.removeEventListener(NO_VOICE_EVENT, check);
+      window.clearTimeout(t);
+      removeUnlock();
+    };
   }, []);
-  return has;
+  return info;
 }
 
 export function SiteFooter() {
@@ -126,7 +134,7 @@ const VOICE_DISMISSED_KEY = "gesher:voice-notice-dismissed";
 let voiceNoticeDismissed = false;
 
 export function VoiceNotice() {
-  const voice = useHebrewVoice();
+  const { has: voice, count } = useHebrewVoice();
   const [dismissed, setDismissed] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [requested, setRequested] = useState(false);
@@ -154,6 +162,7 @@ export function VoiceNotice() {
         <button type="button" aria-expanded={expanded} aria-controls="hebrew-voice-help" onClick={() => setExpanded((v) => !v)} className="min-h-11 shrink-0 px-1 font-semibold underline underline-offset-2">Cómo instalarla</button>
         <button type="button" aria-label="Cerrar aviso de audio" onClick={dismiss} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"><X className="h-4 w-4" /></button>
       </div>
+      <p className="pb-2 text-[10px] opacity-75">Voces del navegador: {count} · Voz hebrea: no detectada.</p>
       {expanded && <div id="hebrew-voice-help" className="px-2 pb-3"><VoiceHelp /></div>}
     </div>
   );

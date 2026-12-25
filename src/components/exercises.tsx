@@ -111,7 +111,10 @@ export function LearnCard({ item, onNext }: { item: Item; onNext: () => void }) 
       <p className="text-lg italic text-muted-foreground">{item.tr}</p>
       <p className="font-display text-2xl text-foreground">{item.es}</p>
       {item.note && <p className="max-w-sm text-sm leading-relaxed text-foreground">{item.note}</p>}
-      <SpeakButton text={text} />
+      <div className="flex items-center gap-2">
+        <SpeakButton text={text} />
+        <button type="button" onClick={() => speak(text, true, true)} className="min-h-11 rounded-full border border-border px-3 text-sm text-muted-foreground">Escuchar lento</button>
+      </div>
       <RootChip item={item} />
       <UsageNote item={item} />
       <button autoFocus onClick={onNext} className={cn(primaryBtn, "mt-2")}>Entendido</button>
