@@ -110,6 +110,7 @@ export function LearnCard({ item, onNext }: { item: Item; onNext: () => void }) 
       {item.kind !== "letra" && !vowels && <p className="max-w-sm text-xs text-muted-foreground">Así se escribe de verdad: en la calle, en el móvil y en los periódicos no hay vocales.</p>}
       <p className="text-lg italic text-muted-foreground">{item.tr}</p>
       <p className="font-display text-2xl text-foreground">{item.es}</p>
+      {item.note && <p className="max-w-sm text-sm leading-relaxed text-foreground">{item.note}</p>}
       <SpeakButton text={text} />
       <RootChip item={item} />
       <UsageNote item={item} />
@@ -170,12 +171,12 @@ export function MultipleChoice({ item, dir, opts, reading, onAnswer, onNext }: {
     if (picked) return;
     setPicked(o.id);
     onAnswer(o.id === item.id);
-    if (dir === "es-he" || reading || o.id === item.id) speak(said(item));
+    if (dir === "es-he" || reading || o.id === item.id) speak(said(item), false);
   };
   return (
     <div>
       <p className="mb-4 text-center text-sm font-medium text-muted-foreground">
-        {reading ? "Lee sin vocales, como en la vida real. ¿Qué significa?" : dir === "he-es" ? "¿Qué significa?" : "¿Cómo se dice en hebreo?"}
+        {reading ? "Lee sin vocales, como en la vida real. ¿Qué significa?" : item.kind === "letra" ? (dir === "he-es" ? "¿Qué letra es?" : "¿Cuál es esta letra?") : dir === "he-es" ? "¿Qué significa?" : "¿Cómo se dice en hebreo?"}
       </p>
       <Prompt item={item} dir={dir} reading={reading} reveal={!!picked} />
       <div className="mt-8 grid grid-cols-2 gap-3">
@@ -225,7 +226,7 @@ export function Tiles({ item, tiles, onAnswer, onNext }: { item: Item; tiles: st
     const ok = chosen.map((i) => tiles[i]).join(" ") === item.he;
     setFb({ ok });
     onAnswer(ok);
-    speak(item.he);
+    speak(item.he, false);
   };
   return (
     <div>
@@ -240,7 +241,7 @@ export function Tiles({ item, tiles, onAnswer, onNext }: { item: Item; tiles: st
       </div>
       <div dir="rtl" className="mt-4 flex flex-wrap justify-center gap-2">
         {tiles.map((t, i) => (
-          <button key={i} disabled={chosen.includes(i) || !!fb} onClick={() => { speak(t); setChosen([...chosen, i]); }}
+          <button key={i} disabled={chosen.includes(i) || !!fb} onClick={() => { speak(t, false); setChosen([...chosen, i]); }}
             className="min-h-11 rounded-xl border-2 border-border bg-card px-3 py-2 text-foreground disabled:opacity-25">
             <He text={t} className="text-xl" />
           </button>

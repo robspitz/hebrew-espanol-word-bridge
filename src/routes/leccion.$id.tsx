@@ -1,11 +1,13 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { BridgeCard, FadeCard, LearnCard, MultipleChoice, Shadow, Tiles, TypeSpanish } from "@/components/exercises";
 import { ProgressBar, Shell } from "@/components/ui-bits";
-import { ALL_ITEMS, LESSONS, type Bridge, type Item, type Lesson } from "@/lib/content";
-import { options, rng, shuffle } from "@/lib/learn";
-import { actions, cardId } from "@/lib/store";
+import { LESSONS, type Lesson } from "@/lib/content";
+import { buildSteps, type Step } from "@/lib/lesson-steps";
+import { accessTo, pathFor } from "@/lib/path";
+import { taughtItems } from "@/lib/session";
+import { actions, cardId, getState, useStore } from "@/lib/store";
 import type { Grade } from "@/lib/srs";
 
 export const Route = createFileRoute("/leccion/$id")({
@@ -29,50 +31,53 @@ export const Route = createFileRoute("/leccion/$id")({
   notFoundComponent: () => <Shell><p>Esta lección no existe. <Link to="/" className="text-primary underline">Volver</Link></p></Shell>,
 });
 
-type Step =
-  | { t: "intro" }
-  | { t: "bridge"; note: Bridge }
-  | { t: "shadow"; item: Item }
-  | { t: "fade"; item: Item }
-  | { t: "read"; item: Item; opts: Item[] }
-  | { t: "learn"; item: Item }
-  | { t: "mc"; item: Item; dir: "he-es" | "es-he"; opts: Item[] }
-  | { t: "type"; item: Item }
-  | { t: "tiles"; item: Item; tiles: string[] };
-
-function buildSteps(lesson: Lesson, attempt: number): Step[] {
-  const r = rng(lesson.id + attempt);
-  const pool = lesson.items.length >= 4 ? lesson.items : ALL_ITEMS;
-  const steps: Step[] = [{ t: "intro" }, { t: "bridge", note: lesson.puente }];
-  for (let i = 0; i < lesson.items.length; i += 4) {
-    const chunk = lesson.items.slice(i, i + 4);
-    chunk.forEach((item) => {
-      steps.push({ t: "learn", item });
-      if (item.kind !== "letra") steps.push({ t: "shadow", item });
-    });
-    shuffle(chunk, r).forEach((item) => steps.push({ t: "mc", item, dir: "he-es", opts: options(item, pool, r) }));
-  }
-  const final: Step[] = [];
-  // Half of the words come back without vowel marks, after a card that explains why.
-  const words = lesson.items.filter((i) => i.kind !== "letra");
-  const unvowelled = new Set(shuffle(words, r).slice(0, Math.ceil(words.length / 2)).map((i) => i.id));
-  for (const item of lesson.items) {
-    final.push({ t: "mc", item, dir: "es-he", opts: options(item, pool, r) });
-    if (item.kind !== "letra") final.push({ t: "type", item });
-    if (unvowelled.has(item.id)) final.push({ t: "read", item, opts: options(item, pool, r) });
-    if (item.kind !== "letra" && item.he.split(" ").length > 1) final.push({ t: "tiles", item, tiles: shuffle(item.he.split(" "), r) });
-  }
-  const fade: Step[] = words[0] ? [{ t: "fade", item: words[0] }] : [];
-  return [...steps, ...fade, ...shuffle(final, r)];
-}
-
 const dirOf = (s: Step) => (s.t === "mc" ? s.dir : s.t === "tiles" ? "es-he" : "he-es");
 
+/** Opens the lesson only when the path on the home page would: the same rule for a tap and for a typed address. */
 function LessonPage() {
   const { id } = Route.useLoaderData();
   const lesson = LESSONS.find((l) => l.id === id)!;
+  const s = useStore();
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const access = accessTo(lesson.id, s.completed, s.settings.swearing);
+
+  if (!ready) return <Shell><p className="text-center text-muted-foreground">Preparando la lección…</p></Shell>;
+  if (access.state === "hidden") {
+    return (
+      <Shell>
+        <div className="text-center">
+          <p className="text-6xl">🌶️</p>
+          <h1 className="mt-4 font-display text-3xl text-foreground">{lesson.title}</h1>
+          <p className="mt-3 text-muted-foreground">Esta lección está detrás del interruptor 🌶️ Palabrotas. Actívalo y se abre al momento.</p>
+          <button type="button" onClick={() => actions.setSetting("swearing", true)} className="mt-8 w-full rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground">Activar 🌶️ Palabrotas y abrir la lección</button>
+          <Link to="/" className="mt-3 inline-flex min-h-11 items-center text-muted-foreground underline">Volver al camino</Link>
+        </div>
+      </Shell>
+    );
+  }
+  if (access.state === "locked") {
+    return (
+      <Shell>
+        <div className="text-center">
+          <p className="text-6xl">🔒</p>
+          <h1 className="mt-4 font-display text-3xl text-foreground">{lesson.title}</h1>
+          <p className="mt-3 text-muted-foreground">Esta lección se abre cuando termines «{access.after.title}».</p>
+          <Link to="/leccion/$id" params={{ id: access.after.id }} className="mt-8 block rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground">Ir a «{access.after.title}»</Link>
+          <Link to="/" className="mt-3 inline-flex min-h-11 items-center text-muted-foreground underline">Volver al camino</Link>
+        </div>
+      </Shell>
+    );
+  }
+  return <LessonRun key={lesson.id} lesson={lesson} />;
+}
+
+function LessonRun({ lesson }: { lesson: Lesson }) {
   const [attempt, setAttempt] = useState(0);
-  const base = useMemo(() => buildSteps(lesson, attempt), [lesson, attempt]);
+  const base = useMemo(() => {
+    const st = getState();
+    return buildSteps(lesson, attempt, taughtItems(st.cards, st.settings.swearing));
+  }, [lesson, attempt]);
   const [extra, setExtra] = useState<Step[]>([]);
   const [idx, setIdx] = useState(0);
   const [correct, setCorrect] = useState(0);
@@ -99,7 +104,8 @@ function LessonPage() {
 
   if (done) {
     const mistakes = Object.values(results.current).filter((g) => g === 0).length;
-    const nextLesson = LESSONS[LESSONS.indexOf(lesson) + 1];
+    const path = pathFor(getState().settings.swearing);
+    const nextLesson = path[path.indexOf(lesson) + 1];
     return (
       <Shell>
         <div className="text-center">

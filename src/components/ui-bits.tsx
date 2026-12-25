@@ -1,8 +1,8 @@
-import { Link } from "@tanstack/react-router";
-import { Volume2, VolumeX } from "lucide-react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { stripNiqqud } from "@/lib/content";
-import { speak } from "@/lib/speech";
+import { hideVowels, LESSONS } from "@/lib/content";
+import { NO_VOICE_EVENT, speak } from "@/lib/speech";
 import { actions, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { GesherMark } from "./gesher-mark";
@@ -12,7 +12,7 @@ export function He({ text, className, vowels }: { text: string; className?: stri
   const { settings } = useStore();
   return (
     <span dir="rtl" lang="he" className={cn("font-hebrew", className)}>
-      {(vowels ?? settings.niqqud) ? text : stripNiqqud(text)}
+      {(vowels ?? settings.niqqud) ? text : hideVowels(text)}
     </span>
   );
 }
@@ -20,7 +20,7 @@ export function He({ text, className, vowels }: { text: string; className?: stri
 /** Hebrew you can tap to hear. */
 export function TapHe({ text, say, className, vowels }: { text: string; say?: string | undefined; className?: string; vowels?: boolean | undefined }) {
   return (
-    <button type="button" onClick={() => speak(say ?? text)} aria-label={`Escuchar ${stripNiqqud(text)}`} className="rounded-2xl px-2 py-1 transition hover:bg-muted active:scale-95">
+    <button type="button" onClick={() => speak(say ?? text)} aria-label={`Escuchar ${hideVowels(text)}`} className="rounded-2xl px-2 py-1 transition hover:bg-muted active:scale-95">
       <He text={text} className={className ?? ""} vowels={vowels} />
     </button>
   );
@@ -108,10 +108,36 @@ export function SiteFooter() {
   );
 }
 
+/** How to add a Hebrew voice, phone by phone. */
+function VoiceHelp() {
+  return (
+    <ul className="mt-2 list-disc space-y-1 ps-5">
+      <li><strong>iPhone o iPad:</strong> Ajustes &gt; Accesibilidad &gt; Contenido leído &gt; Voces &gt; Hebreo, y descarga una voz.</li>
+      <li><strong>Android:</strong> Ajustes &gt; Accesibilidad &gt; Síntesis de voz (o «Salida de texto a voz») &gt; ajustes del motor de Google &gt; Instalar datos de voz &gt; Hebreo. Los nombres cambian un poco según el móvil.</li>
+      <li>Después cierra Gesher y vuelve a abrirlo.</li>
+    </ul>
+  );
+}
+
+const SLANG_ID = LESSONS.find((l) => l.adult)?.id;
+
 export function Shell({ children }: { children: ReactNode }) {
   const s = useStore();
   const voice = useHebrewVoice();
   const muted = s.settings.muted;
+  const navigate = useNavigate();
+  const onHome = useLocation({ select: (l) => l.pathname === "/" });
+  const [silent, setSilent] = useState(false);
+  useEffect(() => {
+    const explain = () => setSilent(true);
+    window.addEventListener(NO_VOICE_EVENT, explain);
+    return () => window.removeEventListener(NO_VOICE_EVENT, explain);
+  }, []);
+  // Switching the slang on from the path opens its lesson straight away.
+  const setSwearing = (on: boolean) => {
+    actions.setSetting("swearing", on);
+    if (on && onHome && SLANG_ID) void navigate({ to: "/leccion/$id", params: { id: SLANG_ID } });
+  };
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="top-0 sm:sticky z-10 border-b border-border bg-background/90 backdrop-blur">
@@ -130,18 +156,28 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="flex w-full items-center gap-2 overflow-x-auto sm:order-2 sm:ms-auto sm:w-auto">
             <Toggle label="Sin vocales" on={!s.settings.niqqud} onChange={(v) => actions.setSetting("niqqud", !v)} />
             <Toggle label="Pronunciación" on={s.settings.translit} onChange={(v) => actions.setSetting("translit", v)} />
-            <Toggle label="🌶️ Palabrotas" on={s.settings.swearing} onChange={(v) => actions.setSetting("swearing", v)} />
+            <Toggle label="🌶️ Palabrotas" on={s.settings.swearing} onChange={setSwearing} />
           </div>
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
         {voice === false && (
-          <p role="status" className="mb-6 rounded-2xl bg-accent/50 p-4 text-sm text-accent-foreground">
-            Este dispositivo no tiene una voz en hebreo, así que los altavoces no sonarán aquí. Puedes seguir aprendiendo con la pronunciación escrita, o instalar una voz hebrea en los ajustes de tu dispositivo.
-          </p>
+          <div role="status" className="mb-6 rounded-2xl bg-accent/50 p-4 text-sm text-accent-foreground">
+            <p><strong>Este dispositivo no tiene una voz en hebreo,</strong> así que los altavoces no sonarán hasta que añadas una. Mientras tanto puedes seguir con la pronunciación escrita.</p>
+            <VoiceHelp />
+          </div>
         )}
         {children}
       </main>
+      {silent && voice === false && (
+        <div role="alert" className="fixed inset-x-3 bottom-3 z-20 mx-auto max-w-xl rounded-2xl border border-border bg-card p-4 text-sm text-foreground shadow-card">
+          <div className="flex items-start gap-2">
+            <p className="flex-1"><strong>No ha sonado nada</strong> porque este dispositivo no tiene una voz en hebreo. Se añade así:</p>
+            <button type="button" aria-label="Cerrar aviso de audio" onClick={() => setSilent(false)} className="-me-2 -mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground"><X className="h-5 w-5" /></button>
+          </div>
+          <VoiceHelp />
+        </div>
+      )}
       <SiteFooter />
     </div>
   );

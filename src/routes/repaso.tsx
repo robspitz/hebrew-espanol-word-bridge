@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { MultipleChoice, TypeSpanish } from "@/components/exercises";
 import { He, ProgressBar, Shell, SpeakButton } from "@/components/ui-bits";
-import { ADULT_IDS, ALL_ITEMS, ITEM_BY_ID, type Item } from "@/lib/content";
+import { ADULT_IDS, ITEM_BY_ID, type Item } from "@/lib/content";
+import { taughtItems } from "@/lib/session";
 import { options, shuffle } from "@/lib/learn";
 import { autoSpeak, speak } from "@/lib/speech";
 import { actions, useStore, type Dir } from "@/lib/store";
@@ -37,13 +38,14 @@ function Review() {
   const due = visible.filter(([, c]) => c.due <= now).sort((a, b) => a[1].due - b[1].due);
 
   const start = (mode: "flash" | "quiz", extra = false) => {
+    const answers = taughtItems(s.cards, s.settings.swearing);
     const src = extra ? shuffle(visible).slice(0, 15) : due.slice(0, 25);
     setQueue(src.flatMap(([id]): Q[] => {
       const [itemId, dir] = id.split(":") as [string, Dir];
       const item = ITEM_BY_ID[itemId];
       if (!item) return [];
       const m = mode === "flash" ? "flash" : dir === "he-es" && item.kind !== "letra" && Math.random() < 0.5 ? "type" : "mc";
-      return [{ id, item, dir, mode: m, opts: options(item, ALL_ITEMS) }];
+      return [{ id, item, dir, mode: m, opts: options(item, answers) }];
     }));
     setIdx(0); setFlipped(false);
   };
@@ -100,7 +102,7 @@ function Review() {
         {q.mode === "flash" && (
           <div>
             <button
-              onClick={() => { setFlipped(true); if (q.dir === "es-he") speak(q.item.say ?? q.item.he); }}
+              onClick={() => { setFlipped(true); if (q.dir === "es-he") speak(q.item.say ?? q.item.he, false); }}
               className="flex min-h-72 w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-border bg-card p-8 shadow-card"
             >
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{q.dir === "he-es" ? "Hebreo → Español" : "Español → Hebreo"}</p>

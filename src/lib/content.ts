@@ -1,11 +1,11 @@
 export type Kind = "letra" | "palabra" | "frase" | "oración";
 export type Usage = { register: string; context: string; avoid: string };
-export type Item = { id: string; he: string; tr: string; es: string; kind: Kind; say?: string | undefined; usage?: Usage };
+export type Item = { id: string; he: string; tr: string; es: string; kind: Kind; say?: string | undefined; usage?: Usage; /** How the sound is made, for a speaker of Spanish from Spain or Latin America. */ note?: string };
 export type Bridge = { title: string; body: string; ex?: { he: string; tr: string; es: string }[] };
 export type Lesson = { id: string; title: string; emoji: string; intro: string; puente: Bridge; items: Item[]; adult?: boolean };
 
-const L = (p: string, rows: [string, string, string, string?][]): Item[] =>
-  rows.map(([he, tr, es, say], i) => ({ id: `${p}${i}`, he, tr, es, kind: "letra", say }));
+const L = (p: string, rows: [string, string, string, string?, string?][]): Item[] =>
+  rows.map(([he, tr, es, say, note], i) => ({ id: `${p}${i}`, he, tr, es, kind: "letra", say, ...(note ? { note } : {}) }));
 const W = (p: string, kind: Kind, rows: [string, string, string][]): Item[] =>
   rows.map(([he, tr, es], i) => ({ id: `${p}${i}`, he, tr, es, kind }));
 
@@ -25,9 +25,9 @@ export const LESSONS: Lesson[] = [
     intro: "El hebreo se lee de derecha a izquierda y no tiene mayúsculas. Las vocales se marcan con puntitos (nikud) debajo o encima de las letras; en la vida real casi nunca se escriben, por eso puedes ocultarlas arriba.",
     puente: { title: "La jota ya es tuya", body: "La ח suena como la jota española de «jamón». Para ti es un sonido de casa; no necesitas aprenderlo. Y ojo con ב: en español «b» y «v» suenan igual, pero en hebreo son dos sonidos de una misma letra: con punto dentro es «b», sin punto es «v».", ex: [{ he: "חַם", tr: "jam", es: "caliente" }, { he: "בַּיִת", tr: "báyit", es: "casa" }] },
     items: L("a", [
-      ["א", "álef", "Álef (muda)", "אָלֶף"], ["בּ", "bet", "Bet (b)", "בֵּית"], ["ב", "vet", "Vet (v)", "וֵית"],
-      ["ג", "guímel", "Guímel (g)", "גִּימֶל"], ["ד", "dálet", "Dálet (d)", "דָּלֶת"], ["ה", "he", "He (h suave)", "הֵא"],
-      ["ו", "vav", "Vav (v, o, u)", "וָו"], ["ז", "zain", "Zain (z sonora)", "זַיִן"], ["ח", "jet", "Jet (j española)", "חֵית"],
+      ["א", "álef", "Álef (muda)", "אָלֶף"], ["בּ", "bet", "Bet (b)", "בֵּית"], ["ב", "vet", "Vet (v)", "וֵית", "Una «v» de verdad: apoya los dientes de arriba en el labio de abajo, como una «f» con voz. No es la «b» de «vaca»."],
+      ["ג", "guímel", "Guímel (g de «gato»)", "גִּימֶל", "Siempre la «g» de «gato» o «guitarra»; nunca la de «gente»."], ["ד", "dálet", "Dálet (d)", "דָּלֶת", "Una «d» firme, como la de «dos»; nunca la «d» blanda de «nada»."], ["ה", "he", "He (h aspirada)", "הֵא", "Un soplo suave de aire, como el vaho con que empañas un cristal. No es muda como la «h» española; al final de palabra casi no suena."],
+      ["ו", "vav", "Vav (v, o, u)", "וָו", "Como consonante es la misma «v» de Vet, con los dientes en el labio. También sirve de vocal: «o» o «u»."], ["ז", "zain", "Zain (zzz, zumbido)", "זַיִן", "Como un zumbido: zzz. Es la «s» de «mismo» o «desde», no la «z» de «zapato»."], ["ח", "jet", "Jet (j española)", "חֵית"],
       ["ט", "tet", "Tet (t)", "טֵית"],
     ]),
   },
@@ -47,9 +47,9 @@ export const LESSONS: Lesson[] = [
     puente: { title: "La erre no te delata", body: "La ר israelí suena en la garganta, pero si dices una erre suave española (la de «pero») te entienden perfectamente: muchos israelíes de familia sefardí la dicen así. La צ es «ts», como en «tsunami».", ex: [{ he: "רַק", tr: "rak", es: "solo" }, { he: "צָבָא", tr: "tsavá", es: "ejército" }] },
     items: L("c", [
       ["ס", "sámej", "Sámej (s)", "סָמֶךְ"], ["ע", "áyin", "Áyin (muda)", "עַיִן"], ["פּ", "pe", "Pe (p)", "פֵּא"],
-      ["פ", "fe", "Fe (f)", "פֵא"], ["ף", "fe sofit", "Fe final", "פֵא סוֹפִית"], ["צ", "tsadi", "Tsadi (ts)", "צָדִי"],
-      ["ץ", "tsadi sofit", "Tsadi final", "צָדִי סוֹפִית"], ["ק", "kuf", "Kuf (k)", "קוּף"], ["ר", "resh", "Resh (r gutural)", "רֵישׁ"],
-      ["שׁ", "shin", "Shin (sh)", "שִׁין"], ["שׂ", "sin", "Sin (s)", "שִׂין"], ["ת", "tav", "Tav (t)", "תָּו"],
+      ["פ", "fe", "Fe (f)", "פֵא"], ["ף", "fe sofit", "Fe final", "פֵא סוֹפִית"], ["צ", "tsadi", "Tsadi (ts)", "צָדִי", "Una «t» y una «s» de golpe, como en «tsunami». No es la «z» española."],
+      ["ץ", "tsadi sofit", "Tsadi final", "צָדִי סוֹפִית"], ["ק", "kuf", "Kuf (k)", "קוּף"], ["ר", "resh", "Resh (r suave)", "רֵישׁ", "En Israel suena en la garganta, pero la «r» suave de «pero» se entiende igual de bien. Nunca la «rr» fuerte de «perro»."],
+      ["שׁ", "shin", "Shin (sh)", "שִׁין", "Como cuando pides silencio: «shhh»."], ["שׂ", "sin", "Sin (s)", "שִׂין"], ["ת", "tav", "Tav (t)", "תָּו"],
     ]),
   },
   {
@@ -138,3 +138,10 @@ export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(ALL_ITEMS.map
 export const ADULT_IDS = new Set(LESSONS.filter((l) => l.adult).flatMap((l) => l.items.map((i) => i.id)));
 
 export const stripNiqqud = (s: string) => s.replace(/[\u0591-\u05BD\u05BF-\u05C7]/g, "");
+
+const isLoneLetter = (s: string) => (s.match(/[\u05D0-\u05EA]/g) ?? []).length === 1;
+/**
+ * «Sin vocales» for display. A letter shown on its own keeps the dots that make it a different
+ * letter: the dagesh of בּ/כּ/פּ and the shin/sin dot. Without them the quiz would teach ב as «Bet».
+ */
+export const hideVowels = (s: string) => (isLoneLetter(s) ? s.replace(/[\u0591-\u05BB\u05BD\u05BF\u05C0\u05C3-\u05C7]/g, "") : stripNiqqud(s));

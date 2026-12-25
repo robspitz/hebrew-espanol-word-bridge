@@ -2,14 +2,22 @@ import { stripNiqqud } from "./content";
 import { lev } from "./learn";
 import { getState } from "./store";
 
-/** Says Hebrew text with the device's Hebrew voice, a little slower than normal. */
-export function speak(text: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
+export const NO_VOICE_EVENT = "gesher:no-voice";
+
+/**
+ * Says Hebrew text with the device's Hebrew voice, a little slower than normal.
+ * `byUser` marks a tap on a listen button: with no Hebrew voice, the page then explains the silence.
+ */
+export function speak(text: string, byUser = true) {
+  if (typeof window === "undefined") return false;
+  const silent = () => { if (byUser) globalThis.dispatchEvent(new Event(NO_VOICE_EVENT)); };
+  if (!("speechSynthesis" in window)) { silent(); return false; }
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "he-IL";
   u.rate = 0.85;
   const v = speechSynthesis.getVoices().find((v) => /^(he|iw)/i.test(v.lang));
   if (v) u.voice = v;
+  else silent();
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
   return true;
@@ -17,7 +25,7 @@ export function speak(text: string) {
 
 /** Audio that plays by itself when a card appears; silenced by the header toggle. */
 export function autoSpeak(text: string) {
-  if (!getState().settings.muted) speak(text);
+  if (!getState().settings.muted) speak(text, false);
 }
 
 const FINALS: Record<string, string> = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };

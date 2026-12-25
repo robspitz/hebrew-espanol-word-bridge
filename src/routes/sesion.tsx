@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { MultipleChoice, Shadow } from "@/components/exercises";
 import { ProgressBar, Shell } from "@/components/ui-bits";
+import { LESSONS } from "@/lib/content";
 import { buildSession, type SessionStep } from "@/lib/session";
 import { actions, getState, useStore } from "@/lib/store";
 
@@ -38,7 +39,8 @@ function Session() {
         <div className="text-center">
           <h1 className="font-display text-3xl text-foreground">Sesión de 2 minutos</h1>
           <p className="mt-3 text-muted-foreground">Todavía no tienes tarjetas que repasar. Completa tu primera lección y vuelve: aquí te esperarán un repaso rápido, una frase para decir en voz alta y una lectura.</p>
-          <Link to="/" className="mt-8 block rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground">Ir a las lecciones</Link>
+          <Link to="/leccion/$id" params={{ id: LESSONS[0]!.id }} className="mt-8 block rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground">Empieza la lección 1</Link>
+          <Link to="/" className="mt-3 inline-flex min-h-11 items-center text-muted-foreground underline">Volver al camino</Link>
         </div>
       </Shell>
     );
