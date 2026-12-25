@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Lock, Flame, Star, Repeat, Timer, MessageCircle } from "lucide-react";
+import { InstallHint } from "@/components/install-hint";
 import { Logo, Shell } from "@/components/ui-bits";
 import { ADULT_IDS, LESSONS } from "@/lib/content";
 import { fluentCount, useStore } from "@/lib/store";
@@ -30,6 +31,7 @@ function Home() {
 
   return (
     <Shell>
+      <InstallHint />
       <section className="rounded-3xl bg-hero p-6 text-primary-foreground shadow-card sm:p-8">
         <h1 aria-label="Gesher גשר" className="flex justify-center sm:justify-start"><Logo large /></h1>
         <p className="mt-4 text-center text-lg opacity-90 sm:text-left">Hebreo desde tu español - de puente a gesher.</p>

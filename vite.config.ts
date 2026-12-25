@@ -5,11 +5,47 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  vite: {
+    plugins: [
+      // Offline support. The worker is registered only by src/lib/pwa.ts (published site only).
+      VitePWA({
+        strategies: "generateSW",
+        registerType: "autoUpdate",
+        injectRegister: null,
+        filename: "sw.js",
+        outDir: "dist/client",
+        manifest: false, // public/manifest.webmanifest is the manifest
+        devOptions: { enabled: false },
+        workbox: {
+          // App shell + lesson data (lessons live in the JS bundles).
+          globPatterns: ["**/*.{js,css,svg,png,ico,webmanifest,woff2}"],
+          navigateFallback: null,
+          cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          skipWaiting: true,
+          runtimeCaching: [
+            {
+              // Pages: network first, cached copy when offline. No cacheName: src/lib/pwa.ts warms the default runtime cache.
+              urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
+              handler: "NetworkFirst",
+              options: { networkTimeoutSeconds: 4 },
+            },
+            {
+              urlPattern: ({ url }) => url.origin === "https://fonts.googleapis.com" || url.origin === "https://fonts.gstatic.com",
+              handler: "StaleWhileRevalidate",
+              options: { cacheName: "gesher-fonts", cacheableResponse: { statuses: [0, 200] } },
+            },
+          ],
+        },
+      }),
+    ],
   },
 });
