@@ -5,6 +5,7 @@ import { stripNiqqud } from "@/lib/content";
 import { speak } from "@/lib/speech";
 import { actions, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { GesherMark } from "./gesher-mark";
 
 /** Hebrew text, right to left. `vowels` overrides the «Sin vocales» setting for this one word. */
 export function He({ text, className, vowels }: { text: string; className?: string; vowels?: boolean | undefined }) {
@@ -46,16 +47,19 @@ export function BridgeArc({ className }: { className?: string }) {
   );
 }
 
-/** «Gesher» reads left to right and «גשר» right to left; they meet in the middle, over the bridge. */
+/** «Gesher» reads left to right and «גשר» right to left beside the bridge mark. */
 export function Logo({ large }: { large?: boolean }) {
   return (
-    <span dir="ltr" className="inline-flex flex-col">
+    <span dir="ltr" className={cn("inline-flex", large ? "flex-col items-center gap-4 sm:flex-row sm:gap-5" : "items-center gap-2")}>
+      <GesherMark
+        animated={Boolean(large)}
+        className={large ? "h-32 w-44 shrink-0 sm:h-36 sm:w-48" : "h-11 w-14 shrink-0"}
+      />
       <span className={cn("flex items-baseline gap-2 leading-none", large ? "text-5xl sm:text-6xl" : "text-2xl")}>
         <span className="font-display">Gesher</span>
         <span aria-hidden="true" className={cn("self-center rounded-full bg-current opacity-60", large ? "h-2.5 w-2.5" : "h-1.5 w-1.5")} />
         <span dir="rtl" lang="he" className="font-hebrew font-bold">גשר</span>
       </span>
-      <BridgeArc className={cn("w-full opacity-80", large ? "mt-2 h-7" : "mt-1 h-3")} />
     </span>
   );
 }
