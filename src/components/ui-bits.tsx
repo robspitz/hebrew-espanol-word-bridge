@@ -91,12 +91,25 @@ function useHebrewVoice() {
   return has;
 }
 
+export function SiteFooter() {
+  return (
+    <footer className="mx-auto w-full max-w-3xl px-4 pb-5 pt-2 text-center">
+      <a
+        href="https://robspitz.com"
+        className="text-xs text-muted-foreground/70 underline-offset-4 transition-colors hover:text-muted-foreground hover:underline"
+      >
+        Built by Rob Spitz Labs
+      </a>
+    </footer>
+  );
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const s = useStore();
   const voice = useHebrewVoice();
   const muted = s.settings.muted;
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <header className="top-0 sm:sticky z-10 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
           <Link to="/" aria-label="Gesher, inicio" className="text-primary"><Logo /></Link>
@@ -117,7 +130,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
         {voice === false && (
           <p role="status" className="mb-6 rounded-2xl bg-accent/50 p-4 text-sm text-accent-foreground">
             Este dispositivo no tiene una voz en hebreo, así que los altavoces no sonarán aquí. Puedes seguir aprendiendo con la pronunciación escrita, o instalar una voz hebrea en los ajustes de tu dispositivo.
@@ -125,6 +138,7 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
         {children}
       </main>
+      <SiteFooter />
     </div>
   );
 }
